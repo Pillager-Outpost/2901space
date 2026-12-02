@@ -94,6 +94,17 @@
         border-color: var(--highlight-text);
         transform: translateY(-1px);
     }
+
+    /* 点击顶栏按钮：边框扩散到屏幕外侧，内部遮住页面内容，再跳转 */
+    .nav-expand-ring {
+        position: fixed;
+        z-index: 4000;
+        pointer-events: none;
+        border: 2px solid var(--accent);
+        background: linear-gradient(160deg, var(--bg1), var(--bg2));
+        box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.12), 0 0 24px rgba(14, 165, 233, 0.28);
+        opacity: 1;
+    }
     .topbar-btn.primary {
         background: var(--btn-bg);
         color: var(--btn-text);
@@ -563,6 +574,59 @@
     <script>
         function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
         function safeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+
+        /* ========== 顶栏按钮：边框扩散到屏幕外侧后跳转 ========== */
+        (function () {
+            var navButtons = document.querySelectorAll('.topbar-btn[href]');
+            if (!navButtons.length) return;
+
+            function expandTo(btn, targetUrl) {
+                if (document.getElementById('navExpandRing')) return;
+
+                var rect = btn.getBoundingClientRect();
+                var cx = rect.left + rect.width / 2;
+                var cy = rect.top + rect.height / 2;
+                var maxR = Math.max(
+                    Math.hypot(cx, cy),
+                    Math.hypot(window.innerWidth - cx, cy),
+                    Math.hypot(cx, window.innerHeight - cy),
+                    Math.hypot(window.innerWidth - cx, window.innerHeight - cy)
+                ) + 48;
+
+                var ring = document.createElement('div');
+                ring.id = 'navExpandRing';
+                ring.className = 'nav-expand-ring';
+                ring.style.left = (cx - rect.width / 2) + 'px';
+                ring.style.top = (cy - rect.height / 2) + 'px';
+                ring.style.width = rect.width + 'px';
+                ring.style.height = rect.height + 'px';
+                ring.style.borderRadius = '999px';
+                document.body.appendChild(ring);
+
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        ring.style.transition = 'left 1.2s cubic-bezier(0.4, 0, 0.2, 1), top 1.2s cubic-bezier(0.4, 0, 0.2, 1), width 1.2s cubic-bezier(0.4, 0, 0.2, 1), height 1.2s cubic-bezier(0.4, 0, 0.2, 1), border-radius 1.2s ease';
+                        ring.style.left = (cx - maxR) + 'px';
+                        ring.style.top = (cy - maxR) + 'px';
+                        ring.style.width = (maxR * 2) + 'px';
+                        ring.style.height = (maxR * 2) + 'px';
+                        ring.style.borderRadius = '50%';
+                    });
+                });
+
+                setTimeout(function () {
+                    window.location.href = targetUrl;
+                }, 1240);
+            }
+
+            navButtons.forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    expandTo(btn, btn.href);
+                });
+            });
+        })();
 
         /* ========== 通用界面交互 ========== */
         var backToTop = document.getElementById('backToTop');
