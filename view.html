@@ -150,7 +150,7 @@
     </div>
 
     <script>
-        function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+        function safeGet(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } }
 
         var LOGIN_URL = 'https://pillager-outpost.github.io/2901space/login.html';
         var SUPABASE_URL = 'https://htufjnhmowvfocwukrft.supabase.co';
