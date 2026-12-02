@@ -310,7 +310,7 @@
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js';"></script>
 
     <script>
-        function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+        function safeGet(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } }
         function safeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 
         var HOME_URL  = 'https://pillager-outpost.github.io/2901space/home.html';
