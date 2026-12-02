@@ -214,7 +214,7 @@
     </div>
 
     <script>
-        function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+        function safeGet(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } }
         function safeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 
         var HOME_URL  = 'https://pillager-outpost.github.io/2901space/home.html';
