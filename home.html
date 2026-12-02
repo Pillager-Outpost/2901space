@@ -452,6 +452,18 @@
         will-change: transform;
     }
 
+    /* 点击“恢复原状”后缓慢归位，外来卡片同步淡出 */
+    body.prank-mode.prank-restoring .menu-item,
+    body.prank-mode.prank-restoring #cardWrap,
+    body.prank-mode.prank-restoring #prankBtn,
+    body.prank-mode.prank-restoring .visitor-card {
+        transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.4s ease !important;
+    }
+    body.prank-mode.prank-restoring .settings-btn {
+        animation: none !important;
+        transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
     /* 齿轮（设置按钮）持续转动；--gx/--gy 由 JS 更新，实现飞出原卡片 */
     body.prank-mode .settings-btn {
         animation: gearSpin 4s linear infinite;
@@ -768,9 +780,9 @@
     <button id="prankBtn" title="神秘的按钮">🔮 神秘的按钮</button>
 
     <script>
-        function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+        function safeGet(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } }
         function safeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
-        function safeRemove(k){ try { localStorage.removeItem(k); } catch(e){} }
+        function safeRemove(k){ try { localStorage.removeItem(k); } catch(e){} try { sessionStorage.removeItem(k); } catch(e){} }
 
         // ========== 登录拦截 ==========
         var token = safeGet('token');
@@ -1703,8 +1715,7 @@
             prankRAF = requestAnimationFrame(prankStep);
         }
 
-        function stopPrank() {
-            if (prankRAF) { cancelAnimationFrame(prankRAF); prankRAF = null; }
+        function finishPrankRestore() {
             prankItems.forEach(function (it) {
                 it.el.style.transform = '';
                 it.el.style.transformOrigin = '';
@@ -1718,10 +1729,50 @@
                 if (v.el.parentNode) v.el.parentNode.removeChild(v.el);
             });
             visitors = [];
+            document.body.classList.remove('prank-restoring');
             document.body.classList.remove('prank-mode');
             document.body.classList.remove('physics-on');
             prankBtn.textContent = '🔮 神秘的按钮';
+            prankBusy = false;
+        }
+
+        function stopPrank() {
+            if (prankRAF) { cancelAnimationFrame(prankRAF); prankRAF = null; }
             prankOn = false;
+            prankBusy = true;
+
+            // 先记录当前视觉状态，再交给 CSS 过渡缓慢回到原位
+            var snapshot = prankItems.map(function (it) {
+                var computed = getComputedStyle(it.el);
+                return {
+                    el: it.el,
+                    transform: computed.transform === 'none' ? 'none' : computed.transform
+                };
+            });
+            var leavingVisitors = visitors.slice();
+
+            prankBtn.textContent = '⏳ 正在恢复…';
+
+            snapshot.forEach(function (item) {
+                item.el.style.transform = item.transform;
+            });
+
+            document.body.classList.add('prank-restoring');
+            void document.body.offsetWidth;   // 确保从当前姿态开始过渡
+
+            snapshot.forEach(function (item) {
+                item.el.style.transform = '';
+            });
+
+            leavingVisitors.forEach(function (v) {
+                var baseTransform = v.el.style.transform || 'none';
+                v.el.style.transition = 'transform 1.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.4s ease';
+                v.el.style.transform =
+                    (baseTransform === 'none' ? '' : baseTransform + ' ') + 'scale(0.86)';
+                v.el.style.opacity = '0';
+            });
+
+            setTimeout(finishPrankRestore, 1900);
         }
 
         function startPrank() {
