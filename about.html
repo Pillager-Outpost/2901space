@@ -100,6 +100,17 @@
         transform: translateY(-1px);
     }
 
+    /* 点击顶栏按钮：边框扩散到屏幕外侧，内部遮住页面内容，再跳转 */
+    .nav-expand-ring {
+        position: fixed;
+        z-index: 4000;
+        pointer-events: none;
+        border: 2px solid var(--accent);
+        background: linear-gradient(160deg, var(--bg1), var(--bg2));
+        box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.12), 0 0 24px rgba(14, 165, 233, 0.28);
+        opacity: 1;
+    }
+
     .container { max-width: 820px; margin: 0 auto; }
 
     @keyframes fadeUp {
@@ -339,6 +350,24 @@
                     <li>增加了关于界面</li>
                     <li>连通测试增加每项耗时（ms）显示</li>
                     <li>自由发挥区画笔默认更细</li>
+                    <li>新增跳转加载页 redirect.html</li>
+                    <li>跳转加载页简化为仅显示「加载中」，移除进度条</li>
+                    <li>首页页面版本更新至 v2</li>
+                </ul>
+            </div>
+
+            <div class="version">
+                <div class="version-head">
+                    <span class="version-tag">v3</span>
+                    <span class="version-date">2026.12.02</span>
+                </div>
+                <ul class="change-list">
+                    <li>登录页新增「记住登录」选项，未勾选时仅在当前标签页保持登录</li>
+                    <li>首页所有顶栏按钮增加边框扩散转场动画（内部遮罩、速度舒缓）</li>
+                    <li>关于页、扫雷页的同款顶栏按钮也支持边框扩散转场动画</li>
+                    <li>首页整活模式点击「恢复原状」后改为缓慢归位，外来卡片同步淡出</li>
+                    <li>各登录态页面支持读取会话内登录信息</li>
+                    <li>首页页面版本更新至 v3</li>
                 </ul>
             </div>
         </div>
@@ -366,6 +395,59 @@
     <script>
         function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
         function safeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+
+        /* ========== 顶栏按钮：边框扩散到屏幕外侧后跳转 ========== */
+        (function () {
+            var navButtons = document.querySelectorAll('.topbar-btn[href]');
+            if (!navButtons.length) return;
+
+            function expandTo(btn, targetUrl) {
+                if (document.getElementById('navExpandRing')) return;
+
+                var rect = btn.getBoundingClientRect();
+                var cx = rect.left + rect.width / 2;
+                var cy = rect.top + rect.height / 2;
+                var maxR = Math.max(
+                    Math.hypot(cx, cy),
+                    Math.hypot(window.innerWidth - cx, cy),
+                    Math.hypot(cx, window.innerHeight - cy),
+                    Math.hypot(window.innerWidth - cx, window.innerHeight - cy)
+                ) + 48;
+
+                var ring = document.createElement('div');
+                ring.id = 'navExpandRing';
+                ring.className = 'nav-expand-ring';
+                ring.style.left = (cx - rect.width / 2) + 'px';
+                ring.style.top = (cy - rect.height / 2) + 'px';
+                ring.style.width = rect.width + 'px';
+                ring.style.height = rect.height + 'px';
+                ring.style.borderRadius = '999px';
+                document.body.appendChild(ring);
+
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        ring.style.transition = 'left 1.2s cubic-bezier(0.4, 0, 0.2, 1), top 1.2s cubic-bezier(0.4, 0, 0.2, 1), width 1.2s cubic-bezier(0.4, 0, 0.2, 1), height 1.2s cubic-bezier(0.4, 0, 0.2, 1), border-radius 1.2s ease';
+                        ring.style.left = (cx - maxR) + 'px';
+                        ring.style.top = (cy - maxR) + 'px';
+                        ring.style.width = (maxR * 2) + 'px';
+                        ring.style.height = (maxR * 2) + 'px';
+                        ring.style.borderRadius = '50%';
+                    });
+                });
+
+                setTimeout(function () {
+                    window.location.href = targetUrl;
+                }, 1240);
+            }
+
+            navButtons.forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    expandTo(btn, btn.href);
+                });
+            });
+        })();
 
         var root = document.documentElement;
         var themeToggle = document.getElementById('themeToggle');
