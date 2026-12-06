@@ -530,11 +530,13 @@
             resultList.innerHTML = '';
             var surveyCompare = surveyOrderCompare(groups);
             // 有配置时按配置顺序排；没有配置就保留接口返回的顺序，不再强行按题号重排
-            var items = groups.length ? summary.slice().sort(surveyCompare) : summary.slice();
+            var items = (groups.length ? summary.slice().sort(surveyCompare) : summary.slice()).filter(function (it) {
+                return Number(it.count) > 0;
+            });
             document.getElementById('qCountNote').textContent = '共 ' + items.length + ' 题';
 
             if (!items.length) {
-                resultList.appendChild(el('div', 'empty-hint', '管理员还没有发布错题统计，或暂时没有作答数据。'));
+                resultList.appendChild(el('div', 'empty-hint', '目前没有同学勾选的错题。'));
             } else {
                 items.forEach(function (it) {
                     var hot = it.count > HOT_THRESHOLD;
