@@ -151,6 +151,33 @@
         100% { transform: scale(0); opacity: 0; }
     }
 
+    .back-main {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 1000;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        font-size: 0.9em;
+        font-family: inherit;
+        color: var(--text-muted);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        text-decoration: none;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .back-main:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+        transform: translateY(-1px);
+    }
+
     .container {
         max-width: 480px;
         width: 100%;
@@ -158,7 +185,7 @@
         flex-direction: column;
         gap: 20px;
         animation: fadeUp 0.5s ease both;
-        margin-top: 10px;
+        margin-top: 56px;
         position: relative;
         z-index: 10;
     }
@@ -683,6 +710,8 @@
 </style>
 </head>
 <body>
+
+    <a class="back-main" href="https://pillager-outpost.github.io/2901space/">← 返回主站</a>
 
     <!-- 泡泡容器 -->
     <div id="bubble-container"></div>
