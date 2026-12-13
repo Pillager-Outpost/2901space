@@ -451,6 +451,37 @@
     }
     .egg-hint { font-size: 0.85em; color: var(--text-muted); margin-top: 16px; }
 
+    /* ========== 新闻弹窗 ========== */
+    #newsModal { z-index: 1100; }
+
+    .news-box {
+        max-width: 460px; max-height: 82vh;
+        display: flex; flex-direction: column;
+    }
+
+    .news-title {
+        font-size: 1.25em; font-weight: normal;
+        text-align: center; color: var(--accent); margin-bottom: 16px;
+    }
+
+    .news-body {
+        flex: 1; min-height: 0; overflow-y: auto;
+        font-size: 0.95em; line-height: 1.8;
+        white-space: pre-wrap; word-break: break-word;
+        color: var(--text); background: var(--bg-hover);
+        border: 1px solid var(--border); border-radius: 12px;
+        padding: 14px 16px; margin-bottom: 16px;
+        transition: background var(--t-color), border-color var(--t-color), color var(--t-color);
+    }
+    .news-body::-webkit-scrollbar { width: 6px; }
+    .news-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .news-ack {
+        width: 100%; margin: 0; padding: 10px;
+        background: var(--accent); color: #fff;
+    }
+    .news-ack:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
     /* ========== 神秘的按钮 ========== */
     #prankBtn {
         position: fixed; right: 20px; bottom: 20px;
@@ -805,6 +836,15 @@
         </div>
     </div>
 
+    <!-- 新闻弹窗 -->
+    <div class="modal-overlay" id="newsModal">
+        <div class="modal-box news-box">
+            <h2 class="news-title">📰 新闻</h2>
+            <div class="news-body" id="newsBody"></div>
+            <button class="btn news-ack" id="newsAckBtn">我已知晓</button>
+        </div>
+    </div>
+
     <!-- 神秘的按钮 -->
     <button id="prankBtn" title="神秘的按钮">🔮 神秘的按钮</button>
 
@@ -991,6 +1031,49 @@
             safeRemove('displayName');
             window.location.href = 'https://pillager-outpost.github.io/2901space/';
         });
+
+        // ========== 新闻弹窗 ==========
+        var newsModal = document.getElementById('newsModal');
+        var newsBody = document.getElementById('newsBody');
+        var newsAckBtn = document.getElementById('newsAckBtn');
+        var pendingNewsId = null;
+
+        function getLastReadNewsId() {
+            try { return localStorage.getItem('lastReadNewsId'); } catch (e) { return null; }
+        }
+        function setLastReadNewsId(id) {
+            try { localStorage.setItem('lastReadNewsId', id); } catch (e) {}
+        }
+
+        newsAckBtn.addEventListener('click', function () {
+            if (pendingNewsId !== null) setLastReadNewsId(pendingNewsId);
+            newsModal.classList.remove('show');
+        });
+
+        function checkNews() {
+            fetch('https://pillager-outpost.github.io/2901space/news.txt', { cache: 'no-store' })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('news.txt ' + res.status);
+                    return res.text();
+                })
+                .then(function (text) {
+                    var lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+                    var m = /^id\s*=\s*(.+)$/i.exec((lines[0] || '').trim());
+                    if (!m) return;
+
+                    var newsId = m[1].trim();
+                    if (!newsId || getLastReadNewsId() === newsId) return;
+
+                    var content = lines.slice(1).join('\n').replace(/^\s*\n/, '').replace(/\s+$/, '');
+                    if (!content) return;
+
+                    pendingNewsId = newsId;
+                    newsBody.textContent = content;
+                    newsModal.classList.add('show');
+                })
+                .catch(function (e) { console.warn('新闻加载失败：', e); });
+        }
+        if (token && displayName && currentUsername) checkNews();
 
         // ========== 泡泡系统 & 彩蛋 ==========
         var bubbleContainer = document.getElementById('bubble-container');
