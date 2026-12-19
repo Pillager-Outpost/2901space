@@ -1,260 +1,349 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>2901 Space - 音乐厅</title>
-    <style>
-        :root {
-            --bg-start: #F0F7FF;
-            --bg-end: #E6F2FF;
-            --text: #334155;
-            --text-muted: #64748b;
-            --card: rgba(255, 255, 255, 0.88);
-            --border: rgba(0, 0, 0, 0.08);
-            --shadow: 0 10px 40px rgba(14, 165, 233, 0.1);
-            --accent: #0EA5E9;
-            --btn-bg: #0EA5E9;
-            --btn-text: #fff;
-            --bg-hover: #f8fafc;
-            --t-color: 0.3s ease-out;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>音乐厅 · 2901 Space</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
+<style>
+    :root {
+        --bg1: #E0F2FE;
+        --bg2: #F0FDF4;
+        --card: rgba(255, 255, 255, 0.85);
+        --text: #1E293B;
+        --text-muted: #64748B;
+        --border: rgba(203, 213, 225, 0.6);
+        --accent: #0EA5E9;
+        --highlight-bg: #BAE6FD;
+        --highlight-text: #0369A1;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        --shadow-hover: 0 12px 32px rgba(14, 165, 233, 0.15);
+        --btn-bg: #0EA5E9;
+        --btn-text: #fff;
+        --topbar-bg: rgba(255, 255, 255, 0.85);
+    }
+    html[data-theme="dark"] {
+        --bg1: #0B1120;
+        --bg2: #111827;
+        --card: rgba(30, 41, 59, 0.85);
+        --text: #E2E8F0;
+        --text-muted: #94A3B8;
+        --border: rgba(51, 65, 85, 0.8);
+        --accent: #38BDF8;
+        --highlight-bg: #0C4A6E;
+        --highlight-text: #7DD3FC;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        --shadow-hover: 0 12px 32px rgba(56, 189, 248, 0.2);
+        --btn-bg: #38BDF8;
+        --btn-text: #0B1120;
+        --topbar-bg: rgba(18, 22, 30, 0.85);
+    }
 
-        html[data-theme="dark"] {
-            --bg-start: #0a0f1e;
-            --bg-end: #141e30;
-            --text: #e2e8f0;
-            --text-muted: #94a3b8;
-            --card: rgba(30, 41, 59, 0.9);
-            --border: rgba(255, 255, 255, 0.1);
-            --shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-            --accent: #38BDF8;
-            --btn-bg: #38BDF8;
-            --btn-text: #0f172a;
-            --bg-hover: #1e293b;
-        }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        background: linear-gradient(160deg, var(--bg1), var(--bg2));
+        background-attachment: fixed;
+        color: var(--text);
+        font-family: "华文中宋", "STZhongsong", "SimSun", serif;
+        line-height: 1.8;
+        padding: 100px 20px 48px;
+        min-height: 100vh;
+        transition: background 0.4s, color 0.3s;
+    }
 
-        body {
-            font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            min-height: 100vh;
-            color: var(--text);
-            background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
-            padding: 24px 16px 40px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            transition: color var(--t-color);
-        }
+    .topbar {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: 64px;
+        background: var(--topbar-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        z-index: 1000;
+        transition: background 0.3s, border-color 0.3s;
+    }
+    .topbar-brand {
+        font-size: 1.05em;
+        color: var(--text-muted);
+        letter-spacing: 0.05em;
+        text-decoration: none;
+        border: none;
+    }
+    .topbar-brand:hover { color: var(--accent); }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
 
-        body::before {
-            content: "";
-            position: fixed; inset: 0; z-index: -1;
-            background: linear-gradient(180deg, #0a0f1e 0%, #141e30 100%);
-            opacity: 0;
-            transition: opacity var(--t-color);
-            pointer-events: none;
-        }
-        html[data-theme="dark"] body::before { opacity: 1; }
+    .topbar-btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 0.85em;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+    .topbar-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .topbar-btn.primary {
+        background: var(--btn-bg);
+        color: var(--btn-text);
+        border-color: var(--btn-bg);
+        font-weight: bold;
+    }
+    .topbar-btn.primary:hover { opacity: 0.85; }
 
-        .container { width: 100%; max-width: 760px; }
+    .container { max-width: 860px; margin: 0 auto; }
 
-        .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
+    .page-header {
+        text-align: center;
+        margin-bottom: 36px;
+    }
+    .page-header h1 {
+        font-size: 2.2em;
+        font-weight: normal;
+        letter-spacing: 0.08em;
+        margin-bottom: 10px;
+        color: var(--text);
+    }
+    .page-header h1 span { color: var(--accent); }
+    .page-header p {
+        color: var(--text-muted);
+        font-size: 1em;
+    }
 
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 10px 16px;
-            border-radius: 999px;
-            border: 1px solid var(--border);
-            background: var(--card);
-            color: var(--text);
-            text-decoration: none;
-            font-size: 0.95em;
-            box-shadow: var(--shadow);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            transition: transform 0.15s, border-color 0.2s, color 0.2s, background var(--t-color);
-        }
-        .back-link:hover { transform: translateY(-1px); border-color: var(--accent); color: var(--accent); }
+    .card {
+        background: var(--card);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 32px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow);
+    }
 
-        .theme-btn {
-            padding: 10px 16px;
-            border-radius: 999px;
-            border: 1px solid var(--border);
-            background: var(--card);
-            color: var(--text);
-            font-size: 0.95em;
-            font-family: inherit;
-            cursor: pointer;
-            box-shadow: var(--shadow);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            transition: transform 0.15s, border-color 0.2s, color 0.2s, background var(--t-color);
-        }
-        .theme-btn:hover { transform: translateY(-1px); border-color: var(--accent); color: var(--accent); }
+    .hero {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        margin-bottom: 28px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+    }
 
-        .card {
-            background: var(--card);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            box-shadow: var(--shadow);
-            padding: 28px 24px;
-            transition: background var(--t-color), border-color var(--t-color);
-        }
+    /* 3D 唱片机展示 */
+    .jukebox-scene {
+        width: 96px;
+        height: 110px;
+        flex-shrink: 0;
+        perspective: 360px;
+        position: relative;
+    }
+    .jukebox-cube {
+        position: absolute;
+        left: 18px;
+        top: 18px;
+        width: 60px;
+        height: 60px;
+        transform-style: preserve-3d;
+        transform: rotateX(-28deg) rotateY(-35deg);
+        animation: jukeboxSpin 8s ease-in-out infinite;
+    }
+    @keyframes jukeboxSpin {
+        0%, 100% { transform: rotateX(-28deg) rotateY(-35deg); }
+        50% { transform: rotateX(-28deg) rotateY(-55deg) translateY(-2px); }
+    }
+    .cube-face {
+        position: absolute;
+        width: 60px; height: 60px;
+        background-size: 100% 100%;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        backface-visibility: hidden;
+    }
+    .cube-face.top {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEWUXUF7UDlaPClaNCA1LyspKCAYFRRILfkKAAAAT0lEQVR42gXBgQHCAAwEIb7G/SeuJ9xXJljj/Mogs+dU2pSmS2MfL5oDGMgNGMABAFwBwBwAwAEAnAWAdgABDhCgY+FVbG7DyMZ2HgHW+APmMyJEBROnpQAAAABJRU5ErkJggg==");
+        transform: rotateX(90deg) translateZ(30px);
+        filter: brightness(1.05);
+    }
+    .cube-face.front {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
+        transform: translateZ(30px);
+    }
+    .cube-face.right {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
+        transform: rotateY(90deg) translateZ(30px);
+        filter: brightness(0.72);
+    }
+    .cube-face.left {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
+        transform: rotateY(-90deg) translateZ(30px);
+        filter: brightness(0.82);
+    }
+    .cube-face.back {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
+        transform: rotateY(180deg) translateZ(30px);
+        filter: brightness(0.62);
+    }
+    .cube-face.bottom {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
+        transform: rotateX(-90deg) translateZ(30px);
+        filter: brightness(0.5);
+    }
+    .jukebox-shadow {
+        position: absolute;
+        left: 14px; bottom: 6px;
+        width: 68px; height: 16px;
+        background: radial-gradient(ellipse at center, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 72%);
+        filter: blur(2px);
+    }
+    .jukebox-note {
+        position: absolute;
+        top: -2px; right: 4px;
+        font-size: 22px;
+        color: var(--accent);
+        animation: noteFloat 2.4s ease-in-out infinite;
+        text-shadow: 0 2px 8px rgba(14,165,233,0.25);
+    }
+    @keyframes noteFloat {
+        0%,100% { transform: translateY(0) rotate(-8deg); opacity: 0.85; }
+        50% { transform: translateY(-6px) rotate(10deg); opacity: 1; }
+    }
 
-        .hero {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            margin-bottom: 24px;
-            padding-bottom: 24px;
-            border-bottom: 1px solid var(--border);
-        }
+    .hero-text h2 {
+        font-size: 1.6em;
+        font-weight: normal;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+    .hero-text p {
+        color: var(--text-muted);
+        font-size: 0.98em;
+    }
 
-        .jukebox-icon {
-            width: 72px;
-            height: 72px;
-            flex-shrink: 0;
-            border-radius: 14px;
-            background-color: #6b4f35;
-            background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
-            background-size: 100% 100%;
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.18), inset 0 0 0 2px rgba(255,255,255,0.15);
-            position: relative;
-        }
-        .jukebox-icon::after {
-            content: "♪";
-            position: absolute;
-            right: -6px;
-            top: -8px;
-            font-size: 20px;
-            color: var(--accent);
-            text-shadow: 0 2px 8px rgba(14,165,233,0.35);
-            animation: floatNote 2.4s ease-in-out infinite;
-        }
-        @keyframes floatNote {
-            0%, 100% { transform: translateY(0) rotate(-8deg); opacity: 0.85; }
-            50% { transform: translateY(-5px) rotate(8deg); opacity: 1; }
-        }
+    .section-title {
+        font-size: 1.2em;
+        font-weight: normal;
+        color: var(--accent);
+        margin-bottom: 16px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+    }
 
-        .hero-text h1 {
-            font-size: 1.9em;
-            font-weight: normal;
-            color: var(--text);
-            margin-bottom: 6px;
-        }
-        .hero-text p {
-            color: var(--text-muted);
-            font-size: 0.98em;
-            line-height: 1.7;
-        }
+    .empty-state {
+        padding: 48px 24px;
+        text-align: center;
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+        background: rgba(255,255,255,0.25);
+    }
+    html[data-theme="dark"] .empty-state {
+        background: rgba(15, 23, 42, 0.25);
+    }
+    .empty-icon { font-size: 2.6em; margin-bottom: 14px; display: block; opacity: 0.8; }
+    .empty-state h3 {
+        font-size: 1.2em;
+        font-weight: normal;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+    .empty-state p {
+        color: var(--text-muted);
+        font-size: 0.95em;
+    }
 
-        .section-title {
-            font-size: 1.05em;
-            font-weight: normal;
-            color: var(--text-muted);
-            margin-bottom: 14px;
-        }
+    footer {
+        text-align: center;
+        margin-top: 36px;
+        color: var(--text-muted);
+        font-size: 0.85em;
+    }
+    footer a { color: var(--text-muted); text-decoration: none; border-bottom: 1px solid var(--border); }
+    footer a:hover { color: var(--accent); border-color: var(--accent); }
 
-        .empty-state {
-            padding: 40px 20px;
-            text-align: center;
-            border: 1px dashed var(--border);
-            border-radius: 16px;
-            background: var(--bg-hover);
-            transition: background var(--t-color), border-color var(--t-color);
-        }
-        .empty-icon {
-            font-size: 2.4em;
-            margin-bottom: 12px;
-            opacity: 0.75;
-            display: block;
-        }
-        .empty-state h2 {
-            font-size: 1.15em;
-            font-weight: normal;
-            color: var(--text);
-            margin-bottom: 8px;
-        }
-        .empty-state p {
-            color: var(--text-muted);
-            font-size: 0.95em;
-            line-height: 1.7;
-        }
-
-        .footer-note {
-            margin-top: 18px;
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.85em;
-        }
-
-        @media (max-width: 560px) {
-            .hero { flex-direction: column; align-items: flex-start; }
-            .hero-text h1 { font-size: 1.6em; }
-            .card { padding: 22px 18px; }
-        }
-    </style>
+    @media (max-width: 600px) {
+        body { padding: 84px 14px 36px; }
+        .topbar { padding: 0 14px; }
+        .page-header h1 { font-size: 1.8em; }
+        .card { padding: 22px 18px; }
+        .hero { flex-direction: column; align-items: flex-start; gap: 10px; }
+        .jukebox-scene { align-self: center; }
+    }
+</style>
 </head>
 <body>
+    <div class="topbar">
+        <a href="https://pillager-outpost.github.io/2901space/" class="topbar-brand">2901 Space</a>
+        <div class="topbar-actions">
+            <a class="topbar-btn" href="https://pillager-outpost.github.io/2901space/home.html">返回主页</a>
+            <button class="topbar-btn" id="themeToggle" type="button">🌙 深色模式</button>
+        </div>
+    </div>
+
     <div class="container">
-        <div class="topbar">
-            <a class="back-link" href="https://pillager-outpost.github.io/2901space/home.html">← 返回主页</a>
-            <button class="theme-btn" id="themeToggle" type="button">🌙 深色模式</button>
+        <div class="page-header">
+            <h1>2901 <span>音乐厅</span></h1>
+            <p>把唱片放进唱片机，慢慢听。</p>
         </div>
 
         <div class="card">
             <div class="hero">
-                <div class="jukebox-icon" aria-hidden="true"></div>
+                <div class="jukebox-scene" aria-hidden="true">
+                    <div class="jukebox-cube">
+                        <div class="cube-face top"></div>
+                        <div class="cube-face front"></div>
+                        <div class="cube-face right"></div>
+                        <div class="cube-face left"></div>
+                        <div class="cube-face back"></div>
+                        <div class="cube-face bottom"></div>
+                    </div>
+                    <div class="jukebox-shadow"></div>
+                    <div class="jukebox-note">♪</div>
+                </div>
                 <div class="hero-text">
-                    <h1>2901 音乐厅</h1>
-                    <p>在这里收听属于 2901 Space 的旋律。把唱片放进唱片机，慢慢听。</p>
+                    <h2>欢迎来到音乐厅</h2>
+                    <p>在这里收听属于 2901 Space 的旋律。音乐会慢慢上架，敬请期待。</p>
                 </div>
             </div>
 
             <div class="section-title">♪ 曲目列表</div>
             <div class="empty-state">
                 <span class="empty-icon">📭</span>
-                <h2>暂时还没有歌曲</h2>
+                <h3>暂时还没有歌曲</h3>
                 <p>音乐厅已经搭好，曲目正在路上。<br>下次来听听看吧。</p>
             </div>
-
-            <p class="footer-note">2901 Space · Music Hall</p>
         </div>
+
+        <footer>
+            <a href="https://pillager-outpost.github.io/2901space/">返回 2901 Space 首页</a>
+        </footer>
     </div>
 
     <script>
-        function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-        function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-
-        var root = document.documentElement;
-        var themeToggle = document.getElementById('themeToggle');
-
-        function applyTheme(t) {
-            root.setAttribute('data-theme', t);
-            themeToggle.textContent = t === 'dark' ? '☀️ 浅色模式' : '🌙 深色模式';
-        }
-
-        applyTheme(safeGet('theme') || 'light');
-
-        themeToggle.addEventListener('click', function () {
-            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            applyTheme(next);
-            safeSet('theme', next);
-        });
+        (function () {
+            var root = document.documentElement;
+            var btn = document.getElementById('themeToggle');
+            function applyTheme(t) {
+                root.setAttribute('data-theme', t);
+                btn.textContent = t === 'dark' ? '☀️ 浅色模式' : '🌙 深色模式';
+            }
+            var saved = null;
+            try { saved = localStorage.getItem('theme'); } catch (e) {}
+            applyTheme(saved === 'dark' ? 'dark' : 'light');
+            btn.addEventListener('click', function () {
+                var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                applyTheme(next);
+                try { localStorage.setItem('theme', next); } catch (e) {}
+            });
+        })();
     </script>
 </body>
 </html>
