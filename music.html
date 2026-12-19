@@ -25,6 +25,10 @@
         --ok: #0a7d32;
         --err: #c62828;
         --t-color: 0.3s ease-out;
+        --track-bg: rgba(224, 242, 254, 0.55);
+        --grid-line: rgba(14, 165, 233, 0.10);
+        --note-a: #38BDF8;
+        --note-b: #0EA5E9;
     }
     html[data-theme="dark"] {
         --bg1: #0B1120;
@@ -44,11 +48,14 @@
         --highlight-text: #7DD3FC;
         --ok: #4ade80;
         --err: #f87171;
+        --track-bg: rgba(15, 23, 42, 0.55);
+        --grid-line: rgba(56, 189, 248, 0.10);
+        --note-a: #7DD3FC;
+        --note-b: #38BDF8;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-
     body {
         background: linear-gradient(160deg, var(--bg1), var(--bg2));
         background-attachment: fixed;
@@ -60,7 +67,6 @@
         transition: background var(--t-color), color var(--t-color);
         overflow-x: hidden;
     }
-
     .container {
         max-width: 720px;
         margin: 0 auto;
@@ -85,10 +91,7 @@
         transition: background 0.2s, transform 0.15s, color 0.2s, border-color 0.2s;
         z-index: 1000;
     }
-    .back-home:hover {
-        background: var(--btn-bg); color: var(--btn-text);
-        border-color: var(--btn-bg); transform: translateY(-2px);
-    }
+    .back-home:hover { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-bg); transform: translateY(-2px); }
     #themeToggle {
         position: fixed; top: 20px; right: 20px;
         width: 44px; height: 44px; border-radius: 50%;
@@ -124,73 +127,121 @@
         transition: color var(--t-color);
     }
 
-    /* 音乐厅内容 */
-    .hero {
-        display: flex; align-items: center; gap: 22px;
-        padding: 6px 0 4px;
-    }
-    .jukebox-scene {
-        width: 96px; height: 110px; flex-shrink: 0;
-        perspective: 360px; position: relative;
-    }
+    /* 唱片机 */
+    .hero { display: flex; align-items: center; gap: 22px; padding: 6px 0 4px; }
+    .jukebox-scene { width: 96px; height: 110px; flex-shrink: 0; perspective: 360px; position: relative; }
     .jukebox-cube {
-        position: absolute; left: 18px; top: 18px;
-        width: 60px; height: 60px;
-        transform-style: preserve-3d;
-        transform: rotateX(-28deg) rotateY(-35deg);
+        position: absolute; left: 18px; top: 18px; width: 60px; height: 60px;
+        transform-style: preserve-3d; transform: rotateX(-28deg) rotateY(-35deg);
         animation: jukeboxSpin 8s ease-in-out infinite;
     }
     @keyframes jukeboxSpin {
         0%, 100% { transform: rotateX(-28deg) rotateY(-35deg); }
         50% { transform: rotateX(-28deg) rotateY(-55deg) translateY(-2px); }
     }
-    .cube-face {
-        position: absolute; width: 60px; height: 60px;
-        background-size: 100% 100%;
-        image-rendering: pixelated; image-rendering: crisp-edges;
-        backface-visibility: hidden;
-    }
-    .cube-face.top {
-        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEWUXUF7UDlaPClaNCA1LyspKCAYFRRILfkKAAAAT0lEQVR42gXBgQHCAAwEIb7G/SeuJ9xXJljj/Mogs+dU2pSmS2MfL5oDGMgNGMABAFwBwBwAwAEAnAWAdgABDhCgY+FVbG7DyMZ2HgHW+APmMyJEBROnpQAAAABJRU5ErkJggg==");
-        transform: rotateX(90deg) translateZ(30px); filter: brightness(1.05);
-    }
-    .cube-face.front, .cube-face.left, .cube-face.back, .cube-face.bottom {
-        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
-    }
+    .cube-face { position: absolute; width: 60px; height: 60px; background-size: 100% 100%; image-rendering: pixelated; image-rendering: crisp-edges; backface-visibility: hidden; }
+    .cube-face.top { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEWUXUF7UDlaPClaNCA1LyspKCAYFRRILfkKAAAAT0lEQVR42gXBgQHCAAwEIb7G/SeuJ9xXJljj/Mogs+dU2pSmS2MfL5oDGMgNGMABAFwBwBwAwAEAnAWAdgABDhCgY+FVbG7DyMZ2HgHW+APmMyJEBROnpQAAAABJRU5ErkJggg=="); transform: rotateX(90deg) translateZ(30px); filter: brightness(1.05); }
+    .cube-face.front, .cube-face.left, .cube-face.back, .cube-face.bottom, .cube-face.right { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg=="); }
     .cube-face.front { transform: translateZ(30px); }
-    .cube-face.right {
-        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
-        transform: rotateY(90deg) translateZ(30px); filter: brightness(0.72);
-    }
+    .cube-face.right { transform: rotateY(90deg) translateZ(30px); filter: brightness(0.72); }
     .cube-face.left { transform: rotateY(-90deg) translateZ(30px); filter: brightness(0.82); }
     .cube-face.back { transform: rotateY(180deg) translateZ(30px); filter: brightness(0.62); }
     .cube-face.bottom { transform: rotateX(-90deg) translateZ(30px); filter: brightness(0.5); }
-    .jukebox-shadow {
-        position: absolute; left: 14px; bottom: 6px; width: 68px; height: 16px;
-        background: radial-gradient(ellipse at center, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 72%);
-        filter: blur(2px);
-    }
-    .jukebox-note {
-        position: absolute; top: -2px; right: 4px; font-size: 22px;
-        color: var(--accent); animation: noteFloat 2.4s ease-in-out infinite;
-        text-shadow: 0 2px 8px rgba(14,165,233,0.25);
-    }
-    @keyframes noteFloat {
-        0%,100% { transform: translateY(0) rotate(-8deg); opacity: 0.85; }
-        50% { transform: translateY(-6px) rotate(10deg); opacity: 1; }
-    }
+    .jukebox-shadow { position: absolute; left: 14px; bottom: 6px; width: 68px; height: 16px; background: radial-gradient(ellipse at center, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 72%); filter: blur(2px); }
+    .jukebox-note { position: absolute; top: -2px; right: 4px; font-size: 22px; color: var(--accent); animation: noteFloat 2.4s ease-in-out infinite; text-shadow: 0 2px 8px rgba(14,165,233,0.25); }
+    @keyframes noteFloat { 0%,100% { transform: translateY(0) rotate(-8deg); opacity: 0.85; } 50% { transform: translateY(-6px) rotate(10deg); opacity: 1; } }
     .hero-text h2 { font-size: 1.25em; font-weight: normal; color: var(--text); margin-bottom: 6px; }
     .hero-text p { color: var(--text-muted); font-size: 0.95em; line-height: 1.8; }
 
-    .empty-state {
-        padding: 40px 20px; text-align: center;
-        border: 1px dashed var(--border); border-radius: 14px;
-        background: var(--bg-hover);
-        transition: background var(--t-color), border-color var(--t-color);
+    /* 播放器 */
+    .now-playing { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+    .song-title { font-size: 1.35em; color: var(--text); margin-bottom: 4px; }
+    .song-meta { font-size: 0.92em; color: var(--text-muted); }
+    .song-meta span { color: var(--highlight-text); background: var(--highlight-bg); padding: 1px 8px; border-radius: 6px; margin-left: 4px; font-size: 0.92em; }
+    .song-index { font-size: 0.85em; color: var(--text-muted); white-space: nowrap; padding-top: 4px; }
+
+    .controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0 14px; }
+    .ctrl-btn {
+        width: 46px; height: 46px; border-radius: 50%;
+        border: 1px solid var(--border); background: var(--input-bg);
+        color: var(--text); font-size: 1.1em; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: background 0.2s, transform 0.15s, border-color 0.2s, color 0.2s;
+        font-family: inherit;
     }
-    .empty-icon { font-size: 2.2em; margin-bottom: 10px; display: block; opacity: 0.8; }
-    .empty-state h3 { font-size: 1.1em; font-weight: normal; color: var(--text); margin-bottom: 6px; }
-    .empty-state p { color: var(--text-muted); font-size: 0.95em; line-height: 1.8; }
+    .ctrl-btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .ctrl-btn.play {
+        width: 58px; height: 58px; font-size: 1.35em;
+        background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-bg);
+        box-shadow: 0 4px 14px rgba(14,165,233,0.25);
+    }
+    .ctrl-btn.play:hover:not(:disabled) { filter: brightness(1.06); color: var(--btn-text); }
+
+    .progress-row { display: flex; align-items: center; gap: 10px; }
+    .time { font-size: 0.82em; color: var(--text-muted); min-width: 42px; font-variant-numeric: tabular-nums; }
+    .time.right { text-align: right; }
+    .progress {
+        flex: 1; height: 8px; border-radius: 999px;
+        background: rgba(100,116,139,0.18); position: relative; cursor: pointer; overflow: hidden;
+        border: 1px solid var(--border);
+    }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #7DD3FC); border-radius: 999px; transition: width 0.1s linear; }
+    .progress input[type=range] {
+        position: absolute; inset: -6px 0; width: 100%; height: calc(100% + 12px);
+        opacity: 0; cursor: pointer;
+    }
+
+    /* 音轨 */
+    .track-wrap { margin-top: 18px; }
+    .track-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .track-label { font-size: 0.95em; color: var(--accent); letter-spacing: 0.1em; }
+    .pitch-readout { font-size: 0.85em; color: var(--text-muted); }
+    .pitch-readout strong { color: var(--highlight-text); background: var(--highlight-bg); padding: 1px 8px; border-radius: 6px; margin-left: 4px; }
+    .track-viewport {
+        position: relative; height: 220px; border-radius: 14px;
+        background: var(--track-bg); border: 1px solid var(--border);
+        overflow: hidden;
+    }
+    .pitch-axis {
+        position: absolute; left: 0; top: 0; bottom: 0; width: 44px;
+        border-right: 1px solid var(--border);
+        background: rgba(255,255,255,0.25); z-index: 3;
+    }
+    html[data-theme="dark"] .pitch-axis { background: rgba(15,23,42,0.25); }
+    .pitch-axis-label {
+        position: absolute; left: 0; width: 44px; text-align: center;
+        font-size: 10px; color: var(--text-muted); transform: translateY(50%);
+        line-height: 1; font-family: Consolas, "Microsoft YaHei", monospace;
+    }
+    .track-lanes { position: absolute; left: 44px; right: 0; top: 0; bottom: 0; }
+    .lane-line { position: absolute; left: 0; right: 0; height: 1px; background: var(--grid-line); }
+    .playhead {
+        position: absolute; left: 50%; top: 0; bottom: 0; width: 2px;
+        background: var(--accent); z-index: 4; transform: translateX(-1px);
+        box-shadow: 0 0 0 2px rgba(14,165,233,0.10);
+    }
+    .playhead::before {
+        content: ''; position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+        width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+    }
+    .notes-layer {
+        position: absolute; top: 0; bottom: 0; left: 0; height: 100%;
+        will-change: transform;
+    }
+    .note-block {
+        position: absolute; height: 16px; border-radius: 4px;
+        background: linear-gradient(180deg, var(--note-a), var(--note-b));
+        border: 1px solid rgba(255,255,255,0.35);
+        box-shadow: 0 2px 6px rgba(14,165,233,0.18);
+        min-width: 6px;
+    }
+    .note-block.active {
+        filter: brightness(1.15) saturate(1.1);
+        box-shadow: 0 0 0 2px rgba(255,255,255,0.25), 0 4px 10px rgba(14,165,233,0.35);
+    }
+    html[data-theme="dark"] .note-block { border-color: rgba(255,255,255,0.12); }
+    .track-hint { margin-top: 10px; font-size: 0.82em; color: var(--text-muted); text-align: center; }
 
     .tip { font-size: 0.9em; color: var(--text-muted); text-align: center; }
 
@@ -202,6 +253,8 @@
         .page-header h1 { font-size: 1.7em; }
         .hero { flex-direction: column; align-items: flex-start; gap: 8px; }
         .jukebox-scene { align-self: center; }
+        .track-viewport { height: 190px; }
+        .song-title { font-size: 1.2em; }
     }
 </style>
 </head>
@@ -238,33 +291,310 @@
         </div>
 
         <div class="card">
-            <h2 class="section-title">♫ 曲目列表</h2>
-            <div class="empty-state">
-                <span class="empty-icon">📭</span>
-                <h3>暂时还没有歌曲</h3>
-                <p>音乐厅已经搭好，曲目正在路上。<br>下次来听听看吧。</p>
+            <h2 class="section-title">♫ 正在播放</h2>
+
+            <div class="now-playing">
+                <div>
+                    <div class="song-title" id="songTitle">星空</div>
+                    <div class="song-meta">作曲：史炎鑫 <span id="songTag">原创</span></div>
+                </div>
+                <div class="song-index" id="songIndex">1 / 1</div>
             </div>
+
+            <div class="controls">
+                <button class="ctrl-btn" id="prevBtn" type="button" title="上一首" aria-label="上一首">⏮</button>
+                <button class="ctrl-btn play" id="playBtn" type="button" title="播放" aria-label="播放">▶</button>
+                <button class="ctrl-btn" id="nextBtn" type="button" title="下一首" aria-label="下一首">⏭</button>
+            </div>
+
+            <div class="progress-row">
+                <span class="time" id="timeCur">0:00</span>
+                <div class="progress" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="播放进度">
+                </div>
+                <span class="time right" id="timeDur">0:00</span>
+            </div>
+
+            <div class="track-wrap">
+                <div class="track-head">
+                    <div class="track-label">音轨可视化（音高 × 音长）</div>
+                    <div class="pitch-readout">当前音高<strong id="currentPitch">--</strong></div>
+                </div>
+                <div class="track-viewport" id="trackViewport">
+                    <div class="pitch-axis" id="pitchAxis"></div>
+                    <div class="track-lanes" id="trackLanes">
+                        <div class="notes-layer" id="notesLayer"></div>
+                    </div>
+                    <div class="playhead" aria-hidden="true"></div>
+                </div>
+                <div class="track-hint">方块纵向位置表示音高，宽度表示音长；播放时音轨向左移动。</div>
+            </div>
+
+            <audio id="audio" preload="metadata" src="https://pillager-outpost.github.io/2901space/star.mp3"></audio>
         </div>
 
-        <p class="tip">更多内容敬请期待。</p>
+        <p class="tip">更多曲目敬请期待。</p>
     </div>
 
     <script>
         (function () {
+            // ===== 主题 =====
             var root = document.documentElement;
-            var btn = document.getElementById('themeToggle');
+            var themeBtn = document.getElementById('themeToggle');
             function applyTheme(t) {
                 root.setAttribute('data-theme', t);
-                btn.textContent = t === 'dark' ? '☀️' : '🌙';
+                themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
             }
             var saved = null;
             try { saved = localStorage.getItem('theme'); } catch (e) {}
             applyTheme(saved === 'dark' ? 'dark' : 'light');
-            btn.addEventListener('click', function () {
+            themeBtn.addEventListener('click', function () {
                 var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
                 applyTheme(next);
                 try { localStorage.setItem('theme', next); } catch (e) {}
             });
+
+            // ===== 曲目数据（预留上一首/下一首） =====
+            var tracks = [
+                {
+                    title: '星空',
+                    composer: '史炎鑫',
+                    src: 'https://pillager-outpost.github.io/2901space/star.mp3',
+                    // 音轨可视化音符：t=起始秒, dur=时长秒, pitch=音名(用于纵向位置), name=显示名
+                    notes: [
+                        { t: 0.0,  dur: 0.8, pitch: 'C4', name: 'C4' },
+                        { t: 0.8,  dur: 0.8, pitch: 'E4', name: 'E4' },
+                        { t: 1.6,  dur: 0.8, pitch: 'G4', name: 'G4' },
+                        { t: 2.4,  dur: 1.2, pitch: 'A4', name: 'A4' },
+                        { t: 3.8,  dur: 0.6, pitch: 'G4', name: 'G4' },
+                        { t: 4.4,  dur: 0.6, pitch: 'E4', name: 'E4' },
+                        { t: 5.0,  dur: 1.4, pitch: 'D4', name: 'D4' },
+                        { t: 6.8,  dur: 0.8, pitch: 'C4', name: 'C4' },
+                        { t: 7.6,  dur: 0.8, pitch: 'D4', name: 'D4' },
+                        { t: 8.4,  dur: 0.8, pitch: 'E4', name: 'E4' },
+                        { t: 9.2,  dur: 1.6, pitch: 'G4', name: 'G4' },
+                        { t: 11.2, dur: 0.8, pitch: 'A4', name: 'A4' },
+                        { t: 12.0, dur: 0.8, pitch: 'C5', name: 'C5' },
+                        { t: 12.8, dur: 1.6, pitch: 'A4', name: 'A4' },
+                        { t: 14.8, dur: 0.8, pitch: 'G4', name: 'G4' },
+                        { t: 15.6, dur: 0.8, pitch: 'E4', name: 'E4' },
+                        { t: 16.4, dur: 1.2, pitch: 'D4', name: 'D4' },
+                        { t: 17.8, dur: 0.6, pitch: 'E4', name: 'E4' },
+                        { t: 18.4, dur: 1.6, pitch: 'C4', name: 'C4' },
+                        { t: 20.4, dur: 0.8, pitch: 'E4', name: 'E4' },
+                        { t: 21.2, dur: 0.8, pitch: 'G4', name: 'G4' },
+                        { t: 22.0, dur: 1.2, pitch: 'A4', name: 'A4' },
+                        { t: 23.4, dur: 0.6, pitch: 'B4', name: 'B4' },
+                        { t: 24.0, dur: 1.6, pitch: 'C5', name: 'C5' },
+                        { t: 26.0, dur: 0.8, pitch: 'A4', name: 'A4' },
+                        { t: 26.8, dur: 0.8, pitch: 'G4', name: 'G4' },
+                        { t: 27.6, dur: 1.6, pitch: 'E4', name: 'E4' },
+                        { t: 29.6, dur: 0.8, pitch: 'D4', name: 'D4' },
+                        { t: 30.4, dur: 0.8, pitch: 'C4', name: 'C4' },
+                        { t: 31.2, dur: 2.0, pitch: 'D4', name: 'D4' },
+                        { t: 33.6, dur: 0.8, pitch: 'E4', name: 'E4' },
+                        { t: 34.4, dur: 0.8, pitch: 'G4', name: 'G4' },
+                        { t: 35.2, dur: 1.2, pitch: 'A4', name: 'A4' },
+                        { t: 36.6, dur: 0.6, pitch: 'G4', name: 'G4' },
+                        { t: 37.2, dur: 1.8, pitch: 'E4', name: 'E4' },
+                        { t: 39.4, dur: 0.8, pitch: 'D4', name: 'D4' },
+                        { t: 40.2, dur: 0.8, pitch: 'E4', name: 'E4' },
+                        { t: 41.0, dur: 2.2, pitch: 'C4', name: 'C4' }
+                    ]
+                }
+            ];
+            var currentIndex = 0;
+
+            // ===== 音高映射（高音在上） =====
+            var pitchOrder = ['C5','B4','A4','G4','F4','E4','D4','C4','B3','A3'];
+            var pitchIndex = {};
+            for (var i = 0; i < pitchOrder.length; i++) pitchIndex[pitchOrder[i]] = i;
+
+            // ===== DOM =====
+            var audio = document.getElementById('audio');
+            var playBtn = document.getElementById('playBtn');
+            var prevBtn = document.getElementById('prevBtn');
+            var nextBtn = document.getElementById('nextBtn');
+            var seek = document.getElementById('seek');
+            var progressFill = document.getElementById('progressFill');
+            var timeCur = document.getElementById('timeCur');
+            var timeDur = document.getElementById('timeDur');
+            var songTitle = document.getElementById('songTitle');
+            var songIndex = document.getElementById('songIndex');
+            var notesLayer = document.getElementById('notesLayer');
+            var pitchAxis = document.getElementById('pitchAxis');
+            var trackLanes = document.getElementById('trackLanes');
+            var currentPitchEl = document.getElementById('currentPitch');
+
+            var PX_PER_SEC = 90; // 音长 -> 宽度
+            var LANE_H = 20;     // 每个音高行高
+            var NOTE_H = 14;
+
+            function fmtTime(sec) {
+                if (!isFinite(sec) || sec < 0) sec = 0;
+                var m = Math.floor(sec / 60);
+                var s = Math.floor(sec % 60);
+                return m + ':' + (s < 10 ? '0' : '') + s;
+            }
+
+            function buildAxis() {
+                pitchAxis.innerHTML = '';
+                trackLanes.querySelectorAll('.lane-line').forEach(function (n) { n.remove(); });
+                var h = pitchOrder.length * LANE_H;
+                trackLanes.style.height = h + 'px';
+                notesLayer.style.height = h + 'px';
+                document.getElementById('trackViewport').style.height = (h + 20) + 'px';
+                for (var i = 0; i < pitchOrder.length; i++) {
+                    var y = 10 + i * LANE_H;
+                    var label = document.createElement('div');
+                    label.className = 'pitch-axis-label';
+                    label.style.bottom = (h - y - LANE_H + 10) + 'px';
+                    label.textContent = pitchOrder[pitchOrder.length - 1 - i];
+                    // position from top
+                    label.style.top = y + 'px';
+                    label.style.bottom = 'auto';
+                    pitchAxis.appendChild(label);
+
+                    var line = document.createElement('div');
+                    line.className = 'lane-line';
+                    line.style.top = (y + LANE_H) + 'px';
+                    trackLanes.appendChild(line);
+                }
+            }
+
+            function noteY(pitch) {
+                var idx = pitchIndex[pitch];
+                if (idx === undefined) idx = Math.floor(pitchOrder.length / 2);
+                var y = 10 + idx * LANE_H + (LANE_H - NOTE_H) / 2;
+                return y;
+            }
+
+            var noteEls = [];
+            function renderNotes(track) {
+                notesLayer.innerHTML = '';
+                noteEls = [];
+                var notes = track.notes || [];
+                var maxT = 0;
+                for (var i = 0; i < notes.length; i++) {
+                    var n = notes[i];
+                    var el = document.createElement('div');
+                    el.className = 'note-block';
+                    el.style.left = (n.t * PX_PER_SEC) + 'px';
+                    el.style.width = Math.max(6, n.dur * PX_PER_SEC - 3) + 'px';
+                    el.style.top = noteY(n.pitch) + 'px';
+                    el.title = n.name + ' · ' + n.dur + 's';
+                    el.dataset.t = String(n.t);
+                    el.dataset.dur = String(n.dur);
+                    el.dataset.name = n.name || n.pitch;
+                    notesLayer.appendChild(el);
+                    noteEls.push(el);
+                    var end = n.t + n.dur;
+                    if (end > maxT) maxT = end;
+                }
+                notesLayer.style.width = Math.max(800, maxT * PX_PER_SEC + 600) + 'px';
+            }
+
+            function loadTrack(index) {
+                currentIndex = index;
+                var track = tracks[currentIndex];
+                songTitle.textContent = track.title;
+                songIndex.textContent = (currentIndex + 1) + ' / ' + tracks.length;
+                audio.src = track.src;
+                audio.load();
+                seek.value = 0;
+                progressFill.style.width = '0%';
+                timeCur.textContent = '0:00';
+                timeDur.textContent = '0:00';
+                currentPitchEl.textContent = '--';
+                renderNotes(track);
+                updatePlayhead(0);
+                syncButtons();
+            }
+
+            function syncButtons() {
+                prevBtn.disabled = currentIndex <= 0;
+                nextBtn.disabled = currentIndex >= tracks.length - 1;
+                playBtn.textContent = audio.paused ? '▶' : '⏸';
+                playBtn.title = audio.paused ? '播放' : '暂停';
+                playBtn.setAttribute('aria-label', audio.paused ? '播放' : '暂停');
+            }
+
+            function getPlayheadX() {
+                // playhead is at 50% of lanes area
+                var lanesW = trackLanes.clientWidth || 300;
+                return lanesW * 0.5;
+            }
+
+            function updatePlayhead(time) {
+                var x = getPlayheadX();
+                var offset = x - (time * PX_PER_SEC);
+                notesLayer.style.transform = 'translateX(' + offset + 'px)';
+                // highlight active note
+                var activeName = '--';
+                for (var i = 0; i < noteEls.length; i++) {
+                    var el = noteEls[i];
+                    var t = parseFloat(el.dataset.t || '0');
+                    var d = parseFloat(el.dataset.dur || '0');
+                    var active = time >= t && time < (t + d);
+                    if (active) {
+                        el.classList.add('active');
+                        activeName = el.dataset.name || '--';
+                    } else {
+                        el.classList.remove('active');
+                    }
+                }
+                currentPitchEl.textContent = activeName;
+            }
+
+            playBtn.addEventListener('click', function () {
+                if (audio.paused) {
+                    var p = audio.play();
+                    if (p && p.catch) p.catch(function () { /* ignore */ });
+                } else {
+                    audio.pause();
+                }
+                syncButtons();
+            });
+            prevBtn.addEventListener('click', function () {
+                if (currentIndex > 0) { var wasPlaying = !audio.paused; loadTrack(currentIndex - 1); if (wasPlaying) audio.play(); }
+            });
+            nextBtn.addEventListener('click', function () {
+                if (currentIndex < tracks.length - 1) { var wasPlaying = !audio.paused; loadTrack(currentIndex + 1); if (wasPlaying) audio.play(); }
+            });
+
+            audio.addEventListener('play', syncButtons);
+            audio.addEventListener('pause', syncButtons);
+            audio.addEventListener('loadedmetadata', function () {
+                timeDur.textContent = fmtTime(audio.duration);
+            });
+            audio.addEventListener('timeupdate', function () {
+                var dur = audio.duration || 0;
+                var cur = audio.currentTime || 0;
+                timeCur.textContent = fmtTime(cur);
+                if (dur > 0) {
+                    seek.value = Math.round((cur / dur) * 1000);
+                    progressFill.style.width = ((cur / dur) * 100) + '%';
+                }
+                updatePlayhead(cur);
+            });
+            audio.addEventListener('ended', function () {
+                syncButtons();
+                updatePlayhead(audio.duration || 0);
+            });
+
+            seek.addEventListener('input', function () {
+                var dur = audio.duration || 0;
+                if (dur > 0) {
+                    audio.currentTime = (parseInt(seek.value, 10) / 1000) * dur;
+                    updatePlayhead(audio.currentTime);
+                }
+            });
+
+            window.addEventListener('resize', function () { updatePlayhead(audio.currentTime || 0); });
+
+            buildAxis();
+            loadTrack(0);
         })();
     </script>
 </body>
