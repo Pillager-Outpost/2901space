@@ -211,7 +211,7 @@
     html[data-theme="dark"] .pitch-axis { background: rgba(15,23,42,0.25); }
     .pitch-axis-label {
         position: absolute; left: 0; width: 44px; text-align: center;
-        font-size: 10px; color: var(--text-muted); transform: translateY(50%);
+        font-size: 9px; color: var(--text-muted); transform: translateY(50%);
         line-height: 1; font-family: Consolas, "Microsoft YaHei", monospace;
     }
     .track-lanes { position: absolute; left: 44px; right: 0; top: 0; bottom: 0; }
@@ -227,7 +227,7 @@
     }
     .notes-layer {
         position: absolute; top: 0; bottom: 0; left: 0; height: 100%;
-        will-change: transform;
+        will-change: transform; transition: none;
     }
     .note-block {
         position: absolute; height: 16px; border-radius: 4px;
@@ -328,7 +328,7 @@
                     </div>
                     <div class="playhead" aria-hidden="true"></div>
                 </div>
-                <div class="track-hint">方块纵向位置表示音高，宽度表示音长；播放时音轨向左移动。</div>
+                <div class="track-hint">方块纵向位置表示音高（C3 - E6），宽度表示音长；音轨覆盖整首歌曲并平滑向左移动。</div>
             </div>
 
             <audio id="audio" preload="metadata" src="https://pillager-outpost.github.io/2901space/star.mp3"></audio>
@@ -361,53 +361,494 @@
                     title: '星空',
                     composer: '史炎鑫',
                     src: 'https://pillager-outpost.github.io/2901space/star.mp3',
-                    // 音轨可视化音符：t=起始秒, dur=时长秒, pitch=音名(用于纵向位置), name=显示名
+                    duration: 173.337,
+                    pitchDesc: 'C3 - E6',
+                    // 音轨覆盖整首歌曲：t=起始秒, dur=音长秒, midi=音高
                     notes: [
-                        { t: 0.0,  dur: 0.8, pitch: 'C4', name: 'C4' },
-                        { t: 0.8,  dur: 0.8, pitch: 'E4', name: 'E4' },
-                        { t: 1.6,  dur: 0.8, pitch: 'G4', name: 'G4' },
-                        { t: 2.4,  dur: 1.2, pitch: 'A4', name: 'A4' },
-                        { t: 3.8,  dur: 0.6, pitch: 'G4', name: 'G4' },
-                        { t: 4.4,  dur: 0.6, pitch: 'E4', name: 'E4' },
-                        { t: 5.0,  dur: 1.4, pitch: 'D4', name: 'D4' },
-                        { t: 6.8,  dur: 0.8, pitch: 'C4', name: 'C4' },
-                        { t: 7.6,  dur: 0.8, pitch: 'D4', name: 'D4' },
-                        { t: 8.4,  dur: 0.8, pitch: 'E4', name: 'E4' },
-                        { t: 9.2,  dur: 1.6, pitch: 'G4', name: 'G4' },
-                        { t: 11.2, dur: 0.8, pitch: 'A4', name: 'A4' },
-                        { t: 12.0, dur: 0.8, pitch: 'C5', name: 'C5' },
-                        { t: 12.8, dur: 1.6, pitch: 'A4', name: 'A4' },
-                        { t: 14.8, dur: 0.8, pitch: 'G4', name: 'G4' },
-                        { t: 15.6, dur: 0.8, pitch: 'E4', name: 'E4' },
-                        { t: 16.4, dur: 1.2, pitch: 'D4', name: 'D4' },
-                        { t: 17.8, dur: 0.6, pitch: 'E4', name: 'E4' },
-                        { t: 18.4, dur: 1.6, pitch: 'C4', name: 'C4' },
-                        { t: 20.4, dur: 0.8, pitch: 'E4', name: 'E4' },
-                        { t: 21.2, dur: 0.8, pitch: 'G4', name: 'G4' },
-                        { t: 22.0, dur: 1.2, pitch: 'A4', name: 'A4' },
-                        { t: 23.4, dur: 0.6, pitch: 'B4', name: 'B4' },
-                        { t: 24.0, dur: 1.6, pitch: 'C5', name: 'C5' },
-                        { t: 26.0, dur: 0.8, pitch: 'A4', name: 'A4' },
-                        { t: 26.8, dur: 0.8, pitch: 'G4', name: 'G4' },
-                        { t: 27.6, dur: 1.6, pitch: 'E4', name: 'E4' },
-                        { t: 29.6, dur: 0.8, pitch: 'D4', name: 'D4' },
-                        { t: 30.4, dur: 0.8, pitch: 'C4', name: 'C4' },
-                        { t: 31.2, dur: 2.0, pitch: 'D4', name: 'D4' },
-                        { t: 33.6, dur: 0.8, pitch: 'E4', name: 'E4' },
-                        { t: 34.4, dur: 0.8, pitch: 'G4', name: 'G4' },
-                        { t: 35.2, dur: 1.2, pitch: 'A4', name: 'A4' },
-                        { t: 36.6, dur: 0.6, pitch: 'G4', name: 'G4' },
-                        { t: 37.2, dur: 1.8, pitch: 'E4', name: 'E4' },
-                        { t: 39.4, dur: 0.8, pitch: 'D4', name: 'D4' },
-                        { t: 40.2, dur: 0.8, pitch: 'E4', name: 'E4' },
-                        { t: 41.0, dur: 2.2, pitch: 'C4', name: 'C4' }
+                        { t: 0.0, dur: 0.186, midi: 67 },
+                        { t: 0.186, dur: 0.279, midi: 69 },
+                        { t: 0.464, dur: 0.186, midi: 72 },
+                        { t: 0.65, dur: 0.279, midi: 74 },
+                        { t: 0.929, dur: 0.557, midi: 76 },
+                        { t: 1.486, dur: 0.65, midi: 79 },
+                        { t: 2.136, dur: 0.279, midi: 76 },
+                        { t: 2.415, dur: 0.464, midi: 74 },
+                        { t: 2.879, dur: 0.279, midi: 67 },
+                        { t: 3.158, dur: 0.186, midi: 60 },
+                        { t: 3.344, dur: 0.372, midi: 74 },
+                        { t: 3.715, dur: 0.65, midi: 48 },
+                        { t: 4.365, dur: 0.743, midi: 72 },
+                        { t: 5.108, dur: 0.557, midi: 74 },
+                        { t: 5.666, dur: 0.372, midi: 69 },
+                        { t: 6.037, dur: 0.743, midi: 67 },
+                        { t: 6.78, dur: 0.186, midi: 57 },
+                        { t: 6.966, dur: 0.186, midi: 60 },
+                        { t: 7.152, dur: 0.279, midi: 67 },
+                        { t: 7.43, dur: 0.186, midi: 69 },
+                        { t: 7.616, dur: 0.186, midi: 72 },
+                        { t: 7.802, dur: 0.279, midi: 74 },
+                        { t: 8.081, dur: 0.65, midi: 76 },
+                        { t: 8.731, dur: 0.372, midi: 79 },
+                        { t: 9.102, dur: 0.186, midi: 48 },
+                        { t: 9.288, dur: 0.372, midi: 76 },
+                        { t: 9.66, dur: 0.464, midi: 74 },
+                        { t: 10.124, dur: 0.186, midi: 67 },
+                        { t: 10.31, dur: 0.186, midi: 60 },
+                        { t: 10.495, dur: 0.464, midi: 74 },
+                        { t: 10.96, dur: 0.186, midi: 48 },
+                        { t: 11.146, dur: 0.279, midi: 72 },
+                        { t: 11.424, dur: 0.372, midi: 74 },
+                        { t: 11.796, dur: 0.186, midi: 64 },
+                        { t: 11.981, dur: 0.372, midi: 67 },
+                        { t: 12.353, dur: 0.186, midi: 55 },
+                        { t: 12.539, dur: 1.765, midi: 48 },
+                        { t: 14.303, dur: 0.279, midi: 67 },
+                        { t: 14.582, dur: 0.186, midi: 69 },
+                        { t: 14.768, dur: 0.279, midi: 72 },
+                        { t: 15.047, dur: 0.186, midi: 74 },
+                        { t: 15.232, dur: 0.65, midi: 76 },
+                        { t: 15.882, dur: 0.557, midi: 79 },
+                        { t: 16.44, dur: 0.372, midi: 76 },
+                        { t: 16.811, dur: 0.186, midi: 74 },
+                        { t: 16.997, dur: 0.279, midi: 67 },
+                        { t: 17.276, dur: 0.186, midi: 74 },
+                        { t: 17.461, dur: 1.3, midi: 48 },
+                        { t: 18.762, dur: 0.279, midi: 72 },
+                        { t: 19.04, dur: 0.186, midi: 74 },
+                        { t: 19.226, dur: 0.372, midi: 72 },
+                        { t: 19.598, dur: 0.279, midi: 64 },
+                        { t: 19.876, dur: 0.65, midi: 69 },
+                        { t: 20.526, dur: 0.186, midi: 60 },
+                        { t: 20.712, dur: 0.743, midi: 64 },
+                        { t: 21.455, dur: 0.093, midi: 55 },
+                        { t: 21.548, dur: 0.372, midi: 48 },
+                        { t: 21.92, dur: 0.279, midi: 67 },
+                        { t: 22.198, dur: 0.186, midi: 69 },
+                        { t: 22.384, dur: 0.279, midi: 72 },
+                        { t: 22.663, dur: 0.279, midi: 74 },
+                        { t: 22.941, dur: 0.186, midi: 64 },
+                        { t: 23.127, dur: 0.186, midi: 72 },
+                        { t: 23.313, dur: 0.186, midi: 67 },
+                        { t: 23.499, dur: 0.557, midi: 79 },
+                        { t: 24.056, dur: 0.372, midi: 76 },
+                        { t: 24.427, dur: 0.186, midi: 74 },
+                        { t: 24.613, dur: 0.743, midi: 59 },
+                        { t: 25.356, dur: 0.557, midi: 48 },
+                        { t: 25.913, dur: 0.279, midi: 67 },
+                        { t: 26.192, dur: 0.186, midi: 69 },
+                        { t: 26.378, dur: 0.186, midi: 72 },
+                        { t: 26.564, dur: 0.186, midi: 64 },
+                        { t: 26.749, dur: 0.557, midi: 67 },
+                        { t: 27.307, dur: 0.65, midi: 55 },
+                        { t: 27.957, dur: 0.836, midi: 48 },
+                        { t: 28.793, dur: 0.372, midi: 67 },
+                        { t: 29.164, dur: 0.186, midi: 69 },
+                        { t: 29.35, dur: 0.186, midi: 72 },
+                        { t: 29.536, dur: 0.186, midi: 64 },
+                        { t: 29.722, dur: 0.279, midi: 69 },
+                        { t: 30.0, dur: 0.464, midi: 72 },
+                        { t: 30.465, dur: 0.186, midi: 69 },
+                        { t: 30.65, dur: 0.279, midi: 72 },
+                        { t: 30.929, dur: 0.186, midi: 69 },
+                        { t: 31.115, dur: 0.464, midi: 74 },
+                        { t: 31.579, dur: 0.65, midi: 76 },
+                        { t: 32.229, dur: 0.186, midi: 48 },
+                        { t: 32.415, dur: 0.279, midi: 67 },
+                        { t: 32.694, dur: 0.186, midi: 69 },
+                        { t: 32.879, dur: 0.186, midi: 72 },
+                        { t: 33.065, dur: 0.279, midi: 64 },
+                        { t: 33.344, dur: 0.279, midi: 67 },
+                        { t: 33.622, dur: 0.372, midi: 72 },
+                        { t: 33.994, dur: 0.279, midi: 67 },
+                        { t: 34.273, dur: 0.279, midi: 72 },
+                        { t: 34.551, dur: 0.186, midi: 67 },
+                        { t: 34.737, dur: 0.372, midi: 74 },
+                        { t: 35.109, dur: 0.65, midi: 72 },
+                        { t: 35.759, dur: 0.186, midi: 48 },
+                        { t: 35.944, dur: 0.372, midi: 67 },
+                        { t: 36.316, dur: 0.186, midi: 69 },
+                        { t: 36.502, dur: 0.186, midi: 72 },
+                        { t: 36.688, dur: 0.279, midi: 64 },
+                        { t: 36.966, dur: 0.186, midi: 67 },
+                        { t: 37.152, dur: 0.464, midi: 72 },
+                        { t: 37.616, dur: 0.186, midi: 67 },
+                        { t: 37.802, dur: 0.279, midi: 72 },
+                        { t: 38.081, dur: 0.186, midi: 67 },
+                        { t: 38.266, dur: 0.464, midi: 72 },
+                        { t: 38.731, dur: 0.186, midi: 67 },
+                        { t: 38.917, dur: 0.464, midi: 72 },
+                        { t: 39.381, dur: 0.464, midi: 67 },
+                        { t: 39.845, dur: 0.186, midi: 76 },
+                        { t: 40.031, dur: 0.186, midi: 64 },
+                        { t: 40.217, dur: 0.372, midi: 67 },
+                        { t: 40.588, dur: 0.743, midi: 55 },
+                        { t: 41.332, dur: 0.65, midi: 48 },
+                        { t: 41.982, dur: 0.093, midi: 55 },
+                        { t: 42.075, dur: 0.279, midi: 67 },
+                        { t: 42.353, dur: 0.186, midi: 69 },
+                        { t: 42.539, dur: 0.186, midi: 72 },
+                        { t: 42.725, dur: 0.186, midi: 64 },
+                        { t: 42.91, dur: 0.279, midi: 69 },
+                        { t: 43.189, dur: 0.464, midi: 72 },
+                        { t: 43.654, dur: 0.186, midi: 69 },
+                        { t: 43.839, dur: 0.279, midi: 72 },
+                        { t: 44.118, dur: 0.186, midi: 69 },
+                        { t: 44.304, dur: 0.464, midi: 74 },
+                        { t: 44.768, dur: 0.557, midi: 76 },
+                        { t: 45.325, dur: 0.279, midi: 48 },
+                        { t: 45.604, dur: 0.279, midi: 67 },
+                        { t: 45.883, dur: 0.279, midi: 69 },
+                        { t: 46.161, dur: 0.186, midi: 72 },
+                        { t: 46.347, dur: 0.186, midi: 64 },
+                        { t: 46.533, dur: 0.279, midi: 67 },
+                        { t: 46.811, dur: 0.464, midi: 72 },
+                        { t: 47.276, dur: 0.186, midi: 67 },
+                        { t: 47.462, dur: 0.279, midi: 72 },
+                        { t: 47.74, dur: 0.186, midi: 67 },
+                        { t: 47.926, dur: 0.464, midi: 74 },
+                        { t: 48.39, dur: 0.557, midi: 72 },
+                        { t: 48.948, dur: 0.279, midi: 48 },
+                        { t: 49.226, dur: 0.279, midi: 67 },
+                        { t: 49.505, dur: 0.186, midi: 69 },
+                        { t: 49.691, dur: 0.279, midi: 72 },
+                        { t: 49.969, dur: 0.186, midi: 60 },
+                        { t: 50.155, dur: 0.279, midi: 67 },
+                        { t: 50.434, dur: 0.372, midi: 72 },
+                        { t: 50.805, dur: 0.279, midi: 67 },
+                        { t: 51.084, dur: 0.186, midi: 72 },
+                        { t: 51.27, dur: 0.186, midi: 67 },
+                        { t: 51.455, dur: 0.464, midi: 74 },
+                        { t: 51.92, dur: 0.557, midi: 76 },
+                        { t: 52.477, dur: 0.279, midi: 48 },
+                        { t: 52.756, dur: 0.557, midi: 72 },
+                        { t: 53.313, dur: 0.279, midi: 79 },
+                        { t: 53.592, dur: 0.372, midi: 77 },
+                        { t: 53.963, dur: 0.464, midi: 76 },
+                        { t: 54.428, dur: 0.65, midi: 72 },
+                        { t: 55.078, dur: 0.372, midi: 79 },
+                        { t: 55.449, dur: 0.279, midi: 77 },
+                        { t: 55.728, dur: 0.464, midi: 76 },
+                        { t: 56.192, dur: 0.743, midi: 74 },
+                        { t: 56.935, dur: 0.557, midi: 76 },
+                        { t: 57.493, dur: 0.279, midi: 77 },
+                        { t: 57.771, dur: 0.372, midi: 69 },
+                        { t: 58.143, dur: 0.557, midi: 71 },
+                        { t: 58.7, dur: 0.464, midi: 67 },
+                        { t: 59.164, dur: 0.279, midi: 55 },
+                        { t: 59.443, dur: 0.929, midi: 48 },
+                        { t: 60.372, dur: 0.279, midi: 76 },
+                        { t: 60.651, dur: 0.279, midi: 74 },
+                        { t: 60.929, dur: 0.186, midi: 72 },
+                        { t: 61.115, dur: 0.279, midi: 69 },
+                        { t: 61.394, dur: 0.372, midi: 74 },
+                        { t: 61.765, dur: 0.65, midi: 76 },
+                        { t: 62.415, dur: 0.279, midi: 74 },
+                        { t: 62.694, dur: 0.279, midi: 72 },
+                        { t: 62.973, dur: 0.186, midi: 69 },
+                        { t: 63.158, dur: 0.372, midi: 74 },
+                        { t: 63.53, dur: 0.65, midi: 76 },
+                        { t: 64.18, dur: 0.279, midi: 74 },
+                        { t: 64.459, dur: 0.279, midi: 72 },
+                        { t: 64.737, dur: 0.186, midi: 67 },
+                        { t: 64.923, dur: 0.464, midi: 74 },
+                        { t: 65.387, dur: 0.65, midi: 76 },
+                        { t: 66.038, dur: 0.279, midi: 74 },
+                        { t: 66.316, dur: 0.186, midi: 72 },
+                        { t: 66.502, dur: 0.186, midi: 67 },
+                        { t: 66.688, dur: 0.464, midi: 74 },
+                        { t: 67.152, dur: 0.65, midi: 76 },
+                        { t: 67.802, dur: 0.279, midi: 74 },
+                        { t: 68.081, dur: 0.186, midi: 76 },
+                        { t: 68.267, dur: 0.279, midi: 74 },
+                        { t: 68.545, dur: 0.65, midi: 72 },
+                        { t: 69.195, dur: 0.186, midi: 69 },
+                        { t: 69.381, dur: 0.279, midi: 72 },
+                        { t: 69.66, dur: 0.372, midi: 74 },
+                        { t: 70.031, dur: 1.3, midi: 72 },
+                        { t: 71.332, dur: 0.372, midi: 74 },
+                        { t: 71.703, dur: 0.186, midi: 76 },
+                        { t: 71.889, dur: 0.186, midi: 74 },
+                        { t: 72.075, dur: 0.743, midi: 72 },
+                        { t: 72.818, dur: 0.186, midi: 67 },
+                        { t: 73.004, dur: 0.186, midi: 72 },
+                        { t: 73.189, dur: 0.464, midi: 74 },
+                        { t: 73.654, dur: 0.464, midi: 72 },
+                        { t: 74.118, dur: 0.836, midi: 48 },
+                        { t: 74.954, dur: 0.279, midi: 76 },
+                        { t: 75.233, dur: 0.279, midi: 74 },
+                        { t: 75.511, dur: 0.186, midi: 72 },
+                        { t: 75.697, dur: 0.186, midi: 69 },
+                        { t: 75.883, dur: 0.464, midi: 74 },
+                        { t: 76.347, dur: 0.65, midi: 76 },
+                        { t: 76.997, dur: 0.279, midi: 74 },
+                        { t: 77.276, dur: 0.186, midi: 72 },
+                        { t: 77.462, dur: 0.186, midi: 69 },
+                        { t: 77.648, dur: 0.464, midi: 74 },
+                        { t: 78.112, dur: 0.557, midi: 76 },
+                        { t: 78.669, dur: 0.372, midi: 74 },
+                        { t: 79.041, dur: 0.279, midi: 72 },
+                        { t: 79.319, dur: 0.186, midi: 67 },
+                        { t: 79.505, dur: 0.372, midi: 74 },
+                        { t: 79.877, dur: 0.372, midi: 76 },
+                        { t: 80.248, dur: 0.186, midi: 64 },
+                        { t: 80.434, dur: 0.093, midi: 72 },
+                        { t: 80.527, dur: 0.279, midi: 74 },
+                        { t: 80.805, dur: 0.279, midi: 72 },
+                        { t: 81.084, dur: 0.186, midi: 67 },
+                        { t: 81.27, dur: 0.464, midi: 74 },
+                        { t: 81.734, dur: 0.557, midi: 76 },
+                        { t: 82.292, dur: 0.372, midi: 74 },
+                        { t: 82.663, dur: 0.186, midi: 76 },
+                        { t: 82.849, dur: 0.279, midi: 74 },
+                        { t: 83.127, dur: 0.65, midi: 72 },
+                        { t: 83.778, dur: 0.186, midi: 69 },
+                        { t: 83.963, dur: 0.279, midi: 72 },
+                        { t: 84.242, dur: 0.372, midi: 74 },
+                        { t: 84.614, dur: 1.115, midi: 72 },
+                        { t: 85.728, dur: 0.186, midi: 76 },
+                        { t: 85.914, dur: 0.279, midi: 74 },
+                        { t: 86.192, dur: 0.464, midi: 76 },
+                        { t: 86.657, dur: 0.65, midi: 72 },
+                        { t: 87.307, dur: 0.279, midi: 67 },
+                        { t: 87.586, dur: 0.464, midi: 72 },
+                        { t: 88.05, dur: 0.186, midi: 74 },
+                        { t: 88.236, dur: 0.464, midi: 72 },
+                        { t: 88.7, dur: 0.372, midi: 79 },
+                        { t: 89.072, dur: 0.093, midi: 72 },
+                        { t: 89.165, dur: 1.207, midi: 48 },
+                        { t: 90.372, dur: 0.464, midi: 84 },
+                        { t: 90.836, dur: 0.186, midi: 48 },
+                        { t: 91.022, dur: 0.557, midi: 83 },
+                        { t: 91.58, dur: 0.186, midi: 48 },
+                        { t: 91.765, dur: 0.557, midi: 79 },
+                        { t: 92.323, dur: 0.743, midi: 76 },
+                        { t: 93.066, dur: 0.279, midi: 48 },
+                        { t: 93.344, dur: 0.279, midi: 67 },
+                        { t: 93.623, dur: 0.186, midi: 60 },
+                        { t: 93.809, dur: 0.557, midi: 64 },
+                        { t: 94.366, dur: 0.464, midi: 48 },
+                        { t: 94.83, dur: 0.557, midi: 79 },
+                        { t: 95.388, dur: 0.186, midi: 48 },
+                        { t: 95.573, dur: 0.557, midi: 76 },
+                        { t: 96.131, dur: 0.372, midi: 74 },
+                        { t: 96.502, dur: 0.279, midi: 72 },
+                        { t: 96.781, dur: 0.464, midi: 64 },
+                        { t: 97.245, dur: 0.186, midi: 76 },
+                        { t: 97.431, dur: 0.464, midi: 55 },
+                        { t: 97.895, dur: 1.022, midi: 48 },
+                        { t: 98.917, dur: 0.279, midi: 67 },
+                        { t: 99.196, dur: 0.186, midi: 69 },
+                        { t: 99.381, dur: 0.279, midi: 72 },
+                        { t: 99.66, dur: 0.65, midi: 64 },
+                        { t: 100.31, dur: 3.065, midi: 48 },
+                        { t: 103.375, dur: 0.279, midi: 67 },
+                        { t: 103.654, dur: 0.186, midi: 69 },
+                        { t: 103.84, dur: 0.464, midi: 72 },
+                        { t: 104.304, dur: 0.279, midi: 69 },
+                        { t: 104.583, dur: 0.464, midi: 72 },
+                        { t: 105.047, dur: 0.186, midi: 69 },
+                        { t: 105.233, dur: 0.279, midi: 72 },
+                        { t: 105.511, dur: 0.186, midi: 69 },
+                        { t: 105.697, dur: 0.464, midi: 74 },
+                        { t: 106.162, dur: 0.464, midi: 76 },
+                        { t: 106.626, dur: 0.372, midi: 48 },
+                        { t: 106.998, dur: 0.279, midi: 67 },
+                        { t: 107.276, dur: 0.186, midi: 69 },
+                        { t: 107.462, dur: 0.279, midi: 72 },
+                        { t: 107.741, dur: 0.372, midi: 67 },
+                        { t: 108.112, dur: 0.464, midi: 72 },
+                        { t: 108.577, dur: 0.279, midi: 67 },
+                        { t: 108.855, dur: 0.186, midi: 72 },
+                        { t: 109.041, dur: 0.186, midi: 67 },
+                        { t: 109.227, dur: 0.464, midi: 74 },
+                        { t: 109.691, dur: 0.557, midi: 72 },
+                        { t: 110.248, dur: 0.279, midi: 48 },
+                        { t: 110.527, dur: 0.372, midi: 67 },
+                        { t: 110.899, dur: 0.186, midi: 69 },
+                        { t: 111.084, dur: 0.186, midi: 72 },
+                        { t: 111.27, dur: 0.279, midi: 64 },
+                        { t: 111.549, dur: 0.186, midi: 69 },
+                        { t: 111.734, dur: 0.464, midi: 72 },
+                        { t: 112.199, dur: 0.186, midi: 69 },
+                        { t: 112.385, dur: 0.279, midi: 72 },
+                        { t: 112.663, dur: 0.186, midi: 69 },
+                        { t: 112.849, dur: 0.464, midi: 74 },
+                        { t: 113.313, dur: 0.557, midi: 76 },
+                        { t: 113.871, dur: 0.279, midi: 48 },
+                        { t: 114.149, dur: 0.557, midi: 72 },
+                        { t: 114.707, dur: 0.279, midi: 64 },
+                        { t: 114.985, dur: 0.093, midi: 76 },
+                        { t: 115.078, dur: 0.279, midi: 77 },
+                        { t: 115.357, dur: 0.372, midi: 76 },
+                        { t: 115.728, dur: 0.743, midi: 72 },
+                        { t: 116.471, dur: 0.186, midi: 79 },
+                        { t: 116.657, dur: 0.186, midi: 62 },
+                        { t: 116.843, dur: 0.279, midi: 77 },
+                        { t: 117.121, dur: 0.372, midi: 76 },
+                        { t: 117.493, dur: 0.65, midi: 74 },
+                        { t: 118.143, dur: 0.279, midi: 76 },
+                        { t: 118.422, dur: 0.372, midi: 67 },
+                        { t: 118.793, dur: 0.093, midi: 76 },
+                        { t: 118.886, dur: 0.279, midi: 77 },
+                        { t: 119.165, dur: 0.279, midi: 69 },
+                        { t: 119.443, dur: 0.743, midi: 71 },
+                        { t: 120.186, dur: 0.836, midi: 67 },
+                        { t: 121.022, dur: 0.186, midi: 55 },
+                        { t: 121.208, dur: 0.557, midi: 48 },
+                        { t: 121.765, dur: 0.186, midi: 76 },
+                        { t: 121.951, dur: 0.279, midi: 74 },
+                        { t: 122.23, dur: 0.279, midi: 72 },
+                        { t: 122.508, dur: 0.186, midi: 69 },
+                        { t: 122.694, dur: 0.464, midi: 74 },
+                        { t: 123.159, dur: 0.65, midi: 76 },
+                        { t: 123.809, dur: 0.279, midi: 74 },
+                        { t: 124.087, dur: 0.186, midi: 72 },
+                        { t: 124.273, dur: 0.186, midi: 69 },
+                        { t: 124.459, dur: 0.464, midi: 74 },
+                        { t: 124.923, dur: 0.65, midi: 76 },
+                        { t: 125.574, dur: 0.279, midi: 74 },
+                        { t: 125.852, dur: 0.186, midi: 72 },
+                        { t: 126.038, dur: 0.279, midi: 67 },
+                        { t: 126.317, dur: 0.372, midi: 74 },
+                        { t: 126.688, dur: 0.743, midi: 76 },
+                        { t: 127.431, dur: 0.186, midi: 74 },
+                        { t: 127.617, dur: 0.279, midi: 72 },
+                        { t: 127.896, dur: 0.186, midi: 67 },
+                        { t: 128.081, dur: 0.464, midi: 74 },
+                        { t: 128.546, dur: 0.65, midi: 76 },
+                        { t: 129.196, dur: 0.186, midi: 74 },
+                        { t: 129.382, dur: 0.464, midi: 76 },
+                        { t: 129.846, dur: 0.743, midi: 72 },
+                        { t: 130.589, dur: 0.186, midi: 69 },
+                        { t: 130.775, dur: 0.186, midi: 72 },
+                        { t: 130.961, dur: 0.464, midi: 74 },
+                        { t: 131.425, dur: 0.279, midi: 72 },
+                        { t: 131.704, dur: 0.372, midi: 64 },
+                        { t: 132.075, dur: 0.464, midi: 72 },
+                        { t: 132.54, dur: 0.279, midi: 76 },
+                        { t: 132.818, dur: 0.186, midi: 74 },
+                        { t: 133.004, dur: 0.464, midi: 76 },
+                        { t: 133.468, dur: 0.65, midi: 72 },
+                        { t: 134.118, dur: 0.186, midi: 67 },
+                        { t: 134.304, dur: 0.279, midi: 72 },
+                        { t: 134.583, dur: 0.464, midi: 74 },
+                        { t: 135.047, dur: 0.372, midi: 72 },
+                        { t: 135.419, dur: 0.372, midi: 79 },
+                        { t: 135.79, dur: 0.093, midi: 74 },
+                        { t: 135.883, dur: 0.464, midi: 67 },
+                        { t: 136.348, dur: 0.279, midi: 55 },
+                        { t: 136.626, dur: 0.557, midi: 48 },
+                        { t: 137.183, dur: 0.186, midi: 79 },
+                        { t: 137.369, dur: 1.393, midi: 68 },
+                        { t: 138.762, dur: 0.557, midi: 77 },
+                        { t: 139.32, dur: 0.186, midi: 75 },
+                        { t: 139.505, dur: 0.186, midi: 73 },
+                        { t: 139.691, dur: 0.279, midi: 70 },
+                        { t: 139.97, dur: 0.186, midi: 75 },
+                        { t: 140.156, dur: 0.186, midi: 65 },
+                        { t: 140.341, dur: 0.743, midi: 77 },
+                        { t: 141.084, dur: 0.186, midi: 75 },
+                        { t: 141.27, dur: 0.279, midi: 73 },
+                        { t: 141.549, dur: 0.279, midi: 70 },
+                        { t: 141.827, dur: 0.279, midi: 65 },
+                        { t: 142.106, dur: 0.093, midi: 73 },
+                        { t: 142.199, dur: 0.65, midi: 77 },
+                        { t: 142.849, dur: 0.186, midi: 75 },
+                        { t: 143.035, dur: 0.279, midi: 73 },
+                        { t: 143.314, dur: 0.186, midi: 68 },
+                        { t: 143.499, dur: 0.186, midi: 75 },
+                        { t: 143.685, dur: 0.279, midi: 65 },
+                        { t: 143.964, dur: 0.743, midi: 77 },
+                        { t: 144.707, dur: 0.186, midi: 75 },
+                        { t: 144.893, dur: 0.186, midi: 73 },
+                        { t: 145.078, dur: 0.279, midi: 68 },
+                        { t: 145.357, dur: 0.186, midi: 75 },
+                        { t: 145.543, dur: 0.186, midi: 65 },
+                        { t: 145.728, dur: 0.743, midi: 77 },
+                        { t: 146.471, dur: 0.186, midi: 75 },
+                        { t: 146.657, dur: 0.279, midi: 77 },
+                        { t: 146.936, dur: 0.186, midi: 75 },
+                        { t: 147.122, dur: 0.65, midi: 73 },
+                        { t: 147.772, dur: 0.279, midi: 70 },
+                        { t: 148.05, dur: 0.186, midi: 73 },
+                        { t: 148.236, dur: 0.464, midi: 75 },
+                        { t: 148.701, dur: 1.115, midi: 73 },
+                        { t: 149.815, dur: 0.186, midi: 77 },
+                        { t: 150.001, dur: 0.279, midi: 75 },
+                        { t: 150.28, dur: 0.186, midi: 77 },
+                        { t: 150.465, dur: 0.279, midi: 75 },
+                        { t: 150.744, dur: 0.65, midi: 73 },
+                        { t: 151.394, dur: 0.186, midi: 68 },
+                        { t: 151.58, dur: 0.279, midi: 73 },
+                        { t: 151.859, dur: 0.372, midi: 75 },
+                        { t: 152.23, dur: 0.557, midi: 73 },
+                        { t: 152.787, dur: 0.279, midi: 65 },
+                        { t: 153.066, dur: 0.279, midi: 48 },
+                        { t: 153.345, dur: 0.279, midi: 77 },
+                        { t: 153.623, dur: 0.186, midi: 75 },
+                        { t: 153.809, dur: 0.279, midi: 73 },
+                        { t: 154.088, dur: 0.186, midi: 68 },
+                        { t: 154.273, dur: 0.464, midi: 75 },
+                        { t: 154.738, dur: 0.65, midi: 77 },
+                        { t: 155.388, dur: 0.279, midi: 75 },
+                        { t: 155.667, dur: 0.186, midi: 73 },
+                        { t: 155.852, dur: 0.186, midi: 68 },
+                        { t: 156.038, dur: 0.464, midi: 75 },
+                        { t: 156.502, dur: 0.65, midi: 77 },
+                        { t: 157.153, dur: 0.279, midi: 75 },
+                        { t: 157.431, dur: 0.186, midi: 73 },
+                        { t: 157.617, dur: 0.279, midi: 68 },
+                        { t: 157.896, dur: 0.372, midi: 75 },
+                        { t: 158.267, dur: 0.743, midi: 77 },
+                        { t: 159.01, dur: 0.186, midi: 75 },
+                        { t: 159.196, dur: 0.279, midi: 73 },
+                        { t: 159.475, dur: 0.186, midi: 68 },
+                        { t: 159.66, dur: 0.372, midi: 75 },
+                        { t: 160.032, dur: 0.743, midi: 77 },
+                        { t: 160.775, dur: 0.186, midi: 75 },
+                        { t: 160.961, dur: 0.279, midi: 77 },
+                        { t: 161.239, dur: 0.186, midi: 75 },
+                        { t: 161.425, dur: 0.65, midi: 73 },
+                        { t: 162.075, dur: 0.279, midi: 70 },
+                        { t: 162.354, dur: 0.464, midi: 73 },
+                        { t: 162.818, dur: 0.186, midi: 75 },
+                        { t: 163.004, dur: 1.115, midi: 73 },
+                        { t: 164.119, dur: 0.186, midi: 77 },
+                        { t: 164.304, dur: 0.279, midi: 75 },
+                        { t: 164.583, dur: 0.464, midi: 77 },
+                        { t: 165.047, dur: 0.65, midi: 73 },
+                        { t: 165.698, dur: 0.186, midi: 68 },
+                        { t: 165.883, dur: 0.464, midi: 73 },
+                        { t: 166.348, dur: 0.186, midi: 75 },
+                        { t: 166.534, dur: 1.022, midi: 73 },
+                        { t: 167.555, dur: 0.464, midi: 68 },
+                        { t: 168.02, dur: 0.186, midi: 56 },
+                        { t: 168.205, dur: 0.743, midi: 48 },
+                        { t: 168.948, dur: 0.186, midi: 57 },
+                        { t: 169.134, dur: 0.186, midi: 61 },
+                        { t: 169.32, dur: 0.186, midi: 73 },
+                        { t: 169.506, dur: 0.186, midi: 65 },
+                        { t: 169.691, dur: 0.279, midi: 68 },
+                        { t: 169.97, dur: 0.186, midi: 73 },
+                        { t: 170.156, dur: 0.65, midi: 77 },
+                        { t: 170.806, dur: 1.393, midi: 48 },
+                        { t: 172.199, dur: 0.186, midi: 80 },
+                        { t: 172.385, dur: 0.186, midi: 48 },
+                        { t: 172.571, dur: 0.372, midi: 84 },
+                        { t: 172.942, dur: 0.279, midi: 48 },
+                        { t: 173.221, dur: 0.116, midi: 48 }
                     ]
                 }
             ];
             var currentIndex = 0;
 
-            // ===== 音高映射（高音在上） =====
-            var pitchOrder = ['C5','B4','A4','G4','F4','E4','D4','C4','B3','A3'];
+            // ===== 音高映射（MIDI，高音在上） =====
+            var pitchOrder = [];
+            for (var m = 88; m >= 48; m--) pitchOrder.push(m);
+            var pitchNames = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+            function pitchName(midi) {
+                return pitchNames[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+            }
             var pitchIndex = {};
             for (var i = 0; i < pitchOrder.length; i++) pitchIndex[pitchOrder[i]] = i;
 
@@ -428,8 +869,13 @@
             var currentPitchEl = document.getElementById('currentPitch');
 
             var PX_PER_SEC = 90; // 音长 -> 宽度
-            var LANE_H = 20;     // 每个音高行高
-            var NOTE_H = 14;
+            var LANE_H = 6;      // 每个半音行高
+            var NOTE_H = 5;
+            var rafId = null;
+            var isSeeking = false;
+            var activeEl = null;
+            var anchorAudioTime = 0;
+            var anchorWallTime = 0;
 
             function fmtTime(sec) {
                 if (!isFinite(sec) || sec < 0) sec = 0;
@@ -440,20 +886,20 @@
 
             function buildAxis() {
                 pitchAxis.innerHTML = '';
-                trackLanes.querySelectorAll('.lane-line').forEach(function (n) { n.remove(); });
+                var oldLines = trackLanes.querySelectorAll('.lane-line');
+                for (var i = 0; i < oldLines.length; i++) oldLines[i].remove();
                 var h = pitchOrder.length * LANE_H;
                 trackLanes.style.height = h + 'px';
                 notesLayer.style.height = h + 'px';
                 document.getElementById('trackViewport').style.height = (h + 20) + 'px';
                 for (var i = 0; i < pitchOrder.length; i++) {
+                    var midi = pitchOrder[i];
                     var y = 10 + i * LANE_H;
                     var label = document.createElement('div');
                     label.className = 'pitch-axis-label';
-                    label.style.bottom = (h - y - LANE_H + 10) + 'px';
-                    label.textContent = pitchOrder[pitchOrder.length - 1 - i];
-                    // position from top
-                    label.style.top = y + 'px';
-                    label.style.bottom = 'auto';
+                    label.style.top = (y - 2) + 'px';
+                    label.style.transform = 'none';
+                    label.textContent = (midi % 12 === 0) ? pitchName(midi) : '';
                     pitchAxis.appendChild(label);
 
                     var line = document.createElement('div');
@@ -463,36 +909,39 @@
                 }
             }
 
-            function noteY(pitch) {
-                var idx = pitchIndex[pitch];
-                if (idx === undefined) idx = Math.floor(pitchOrder.length / 2);
-                var y = 10 + idx * LANE_H + (LANE_H - NOTE_H) / 2;
-                return y;
+            function noteY(midi) {
+                var idx = pitchIndex[midi];
+                if (idx === undefined) idx = pitchIndex[48];
+                return 10 + idx * LANE_H + (LANE_H - NOTE_H) / 2;
             }
 
             var noteEls = [];
             function renderNotes(track) {
                 notesLayer.innerHTML = '';
                 noteEls = [];
+                activeEl = null;
+                currentPitchEl.textContent = '--';
                 var notes = track.notes || [];
                 var maxT = 0;
                 for (var i = 0; i < notes.length; i++) {
                     var n = notes[i];
+                    var midi = n.midi;
                     var el = document.createElement('div');
                     el.className = 'note-block';
                     el.style.left = (n.t * PX_PER_SEC) + 'px';
-                    el.style.width = Math.max(6, n.dur * PX_PER_SEC - 3) + 'px';
-                    el.style.top = noteY(n.pitch) + 'px';
-                    el.title = n.name + ' · ' + n.dur + 's';
+                    el.style.width = Math.max(5, n.dur * PX_PER_SEC - 1) + 'px';
+                    el.style.top = noteY(midi) + 'px';
+                    el.title = pitchName(midi) + ' · ' + n.dur.toFixed(2) + 's';
                     el.dataset.t = String(n.t);
                     el.dataset.dur = String(n.dur);
-                    el.dataset.name = n.name || n.pitch;
+                    el.dataset.name = pitchName(midi);
                     notesLayer.appendChild(el);
                     noteEls.push(el);
                     var end = n.t + n.dur;
                     if (end > maxT) maxT = end;
                 }
-                notesLayer.style.width = Math.max(800, maxT * PX_PER_SEC + 600) + 'px';
+                var fullDur = Math.max(track.duration || 0, maxT);
+                notesLayer.style.width = Math.max(800, fullDur * PX_PER_SEC + 600) + 'px';
             }
 
             function loadTrack(index) {
@@ -502,10 +951,11 @@
                 songIndex.textContent = (currentIndex + 1) + ' / ' + tracks.length;
                 audio.src = track.src;
                 audio.load();
+                setAnchor(0);
                 seek.value = 0;
                 progressFill.style.width = '0%';
                 timeCur.textContent = '0:00';
-                timeDur.textContent = '0:00';
+                timeDur.textContent = fmtTime(track.duration || 0);
                 currentPitchEl.textContent = '--';
                 renderNotes(track);
                 updatePlayhead(0);
@@ -526,25 +976,88 @@
                 return lanesW * 0.5;
             }
 
+            // 用音频时钟 + 墙钟插值，避免 currentTime 更新粒度造成的卡顿
+            function nowMs() {
+                return (window.performance && performance.now) ? performance.now() : Date.now();
+            }
+            function setAnchor(t) {
+                anchorAudioTime = t || 0;
+                anchorWallTime = nowMs();
+            }
+            function smoothTime() {
+                var cur = audio.currentTime || 0;
+                var dur = audio.duration || (tracks[currentIndex] && tracks[currentIndex].duration) || 0;
+                if (audio.paused) return cur;
+                var est = anchorAudioTime + (nowMs() - anchorWallTime) / 1000;
+                if (Math.abs(est - cur) > 0.35) {
+                    setAnchor(cur);
+                    return cur;
+                }
+                if (dur > 0 && est > dur) est = dur;
+                return est;
+            }
+            function setActiveNote(el, name) {
+                if (activeEl === el) return;
+                if (activeEl) activeEl.classList.remove('active');
+                activeEl = el;
+                if (el) el.classList.add('active');
+                currentPitchEl.textContent = name || '--';
+            }
+            function findActiveIndex(time) {
+                var lo = 0, hi = noteEls.length - 1, idx = -1;
+                while (lo <= hi) {
+                    var mid = (lo + hi) >> 1;
+                    if (parseFloat(noteEls[mid].dataset.t || '0') <= time) {
+                        idx = mid;
+                        lo = mid + 1;
+                    } else {
+                        hi = mid - 1;
+                    }
+                }
+                if (idx >= 0) {
+                    var el = noteEls[idx];
+                    if (time < parseFloat(el.dataset.t || '0') + parseFloat(el.dataset.dur || '0')) return idx;
+                }
+                return -1;
+            }
             function updatePlayhead(time) {
                 var x = getPlayheadX();
                 var offset = x - (time * PX_PER_SEC);
-                notesLayer.style.transform = 'translateX(' + offset + 'px)';
-                // highlight active note
-                var activeName = '--';
-                for (var i = 0; i < noteEls.length; i++) {
-                    var el = noteEls[i];
-                    var t = parseFloat(el.dataset.t || '0');
-                    var d = parseFloat(el.dataset.dur || '0');
-                    var active = time >= t && time < (t + d);
-                    if (active) {
-                        el.classList.add('active');
-                        activeName = el.dataset.name || '--';
-                    } else {
-                        el.classList.remove('active');
-                    }
+                notesLayer.style.transform = 'translate3d(' + offset + 'px,0,0)';
+
+                var idx = findActiveIndex(time);
+                if (idx >= 0) {
+                    setActiveNote(noteEls[idx], noteEls[idx].dataset.name);
+                } else {
+                    setActiveNote(null, '--');
                 }
-                currentPitchEl.textContent = activeName;
+            }
+
+            function updateProgress(cur, dur) {
+                timeCur.textContent = fmtTime(cur);
+                if (dur > 0) {
+                    if (!isSeeking) seek.value = Math.round((cur / dur) * 1000);
+                    progressFill.style.width = ((cur / dur) * 100) + '%';
+                }
+            }
+
+            function startAnimation() {
+                if (rafId !== null) return;
+                setAnchor(audio.currentTime || 0);
+                function tick() {
+                    var cur = smoothTime();
+                    var dur = audio.duration || (tracks[currentIndex] && tracks[currentIndex].duration) || 0;
+                    updatePlayhead(cur);
+                    updateProgress(cur, dur);
+                    rafId = requestAnimationFrame(tick);
+                }
+                rafId = requestAnimationFrame(tick);
+            }
+            function stopAnimation() {
+                if (rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
             }
 
             playBtn.addEventListener('click', function () {
@@ -563,31 +1076,36 @@
                 if (currentIndex < tracks.length - 1) { var wasPlaying = !audio.paused; loadTrack(currentIndex + 1); if (wasPlaying) audio.play(); }
             });
 
-            audio.addEventListener('play', syncButtons);
-            audio.addEventListener('pause', syncButtons);
+            audio.addEventListener('play', function () {
+                syncButtons();
+                startAnimation();
+            });
+            audio.addEventListener('pause', function () {
+                syncButtons();
+                stopAnimation();
+                updatePlayhead(audio.currentTime || 0);
+            });
             audio.addEventListener('loadedmetadata', function () {
-                timeDur.textContent = fmtTime(audio.duration);
+                if (isFinite(audio.duration)) timeDur.textContent = fmtTime(audio.duration);
             });
-            audio.addEventListener('timeupdate', function () {
-                var dur = audio.duration || 0;
-                var cur = audio.currentTime || 0;
-                timeCur.textContent = fmtTime(cur);
-                if (dur > 0) {
-                    seek.value = Math.round((cur / dur) * 1000);
-                    progressFill.style.width = ((cur / dur) * 100) + '%';
-                }
-                updatePlayhead(cur);
-            });
+            // 平滑播放头与进度由 requestAnimationFrame 驱动
             audio.addEventListener('ended', function () {
                 syncButtons();
+                stopAnimation();
                 updatePlayhead(audio.duration || 0);
             });
 
+            seek.addEventListener('pointerdown', function () { isSeeking = true; });
+            seek.addEventListener('pointerup', function () { isSeeking = false; });
+            seek.addEventListener('pointercancel', function () { isSeeking = false; });
             seek.addEventListener('input', function () {
-                var dur = audio.duration || 0;
+                var dur = audio.duration || (tracks[currentIndex] && tracks[currentIndex].duration) || 0;
                 if (dur > 0) {
-                    audio.currentTime = (parseInt(seek.value, 10) / 1000) * dur;
-                    updatePlayhead(audio.currentTime);
+                    var t = (parseInt(seek.value, 10) / 1000) * dur;
+                    audio.currentTime = t;
+                    setAnchor(t);
+                    updatePlayhead(t);
+                    updateProgress(t, dur);
                 }
             });
 
