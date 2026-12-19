@@ -482,46 +482,104 @@
     }
     .news-ack:hover { transform: translateY(-1px); filter: brightness(1.06); }
 
-    /* ========== 音乐盒（右下角） ========== */
+    /* ========== 音乐盒（右下角，3D 唱片机） ========== */
     #musicBox {
         position: fixed;
-        right: 22px;
-        bottom: 78px;
-        width: 54px;
-        height: 54px;
+        right: 24px;
+        bottom: 84px;
+        width: 64px;
+        height: 76px;
         display: block;
-        border-radius: 10px;
-        background-color: #6b4f35;
-        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
+        z-index: 999;
+        text-decoration: none;
+        perspective: 260px;
+        cursor: pointer;
+    }
+    #musicBox .jukebox-cube {
+        position: absolute;
+        left: 8px;
+        bottom: 6px;
+        width: 48px;
+        height: 48px;
+        transform-style: preserve-3d;
+        transform: rotateX(-28deg) rotateY(-38deg);
+        transition: transform 0.25s ease;
+    }
+    #musicBox:hover .jukebox-cube {
+        transform: rotateX(-32deg) rotateY(-52deg) translateY(-4px);
+    }
+    #musicBox:active .jukebox-cube {
+        transform: rotateX(-24deg) rotateY(-38deg) translateY(1px);
+        transition-duration: 0.1s;
+    }
+    #musicBox .cube-face {
+        position: absolute;
+        width: 48px;
+        height: 48px;
         background-size: 100% 100%;
         image-rendering: pixelated;
         image-rendering: crisp-edges;
-        border: 2px solid rgba(255, 255, 255, 0.18);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(0,0,0,0.25);
-        z-index: 999;
-        cursor: pointer;
-        text-decoration: none;
-        transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        backface-visibility: hidden;
     }
-    #musicBox:hover {
-        transform: translateY(-3px) scale(1.04);
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(0,0,0,0.25);
-        filter: brightness(1.06);
+    #musicBox .cube-face.top {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEWUXUF7UDlaPClaNCA1LyspKCAYFRRILfkKAAAAT0lEQVR42gXBgQHCAAwEIb7G/SeuJ9xXJljj/Mogs+dU2pSmS2MfL5oDGMgNGMABAFwBwBwAwAEAnAWAdgABDhCgY+FVbG7DyMZ2HgHW+APmMyJEBROnpQAAAABJRU5ErkJggg==");
+        transform: rotateX(90deg) translateZ(24px);
+        filter: brightness(1.05);
     }
-    #musicBox:active { transform: translateY(0) scale(0.98); }
+    #musicBox .cube-face.front {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
+        transform: translateZ(24px);
+    }
+    #musicBox .cube-face.right {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
+        transform: rotateY(90deg) translateZ(24px);
+        filter: brightness(0.72);
+    }
+    #musicBox .cube-face.left {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
+        transform: rotateY(-90deg) translateZ(24px);
+        filter: brightness(0.82);
+    }
+    #musicBox .cube-face.back {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
+        transform: rotateY(180deg) translateZ(24px);
+        filter: brightness(0.62);
+    }
+    #musicBox .cube-face.bottom {
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
+        transform: rotateX(-90deg) translateZ(24px);
+        filter: brightness(0.5);
+    }
+    #musicBox .cube-shadow {
+        position: absolute;
+        left: 10px;
+        bottom: 0;
+        width: 46px;
+        height: 14px;
+        background: radial-gradient(ellipse at center, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.0) 72%);
+        transform: scaleY(0.7);
+        filter: blur(2px);
+        pointer-events: none;
+        transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    #musicBox:hover .cube-shadow {
+        transform: scaleY(0.65) scaleX(0.95);
+        opacity: 0.8;
+    }
     #musicBox .music-note {
         position: absolute;
-        top: -10px;
-        right: -6px;
+        top: -2px;
+        right: 2px;
         font-size: 18px;
         color: #fbbf24;
         text-shadow: 0 2px 6px rgba(0,0,0,0.35);
         pointer-events: none;
         animation: musicNoteBob 2.2s ease-in-out infinite;
+        z-index: 2;
     }
     @keyframes musicNoteBob {
         0%, 100% { transform: translateY(0) rotate(-10deg); }
-        50% { transform: translateY(-4px) rotate(10deg); }
+        50% { transform: translateY(-5px) rotate(10deg); }
     }
 
     /* ========== 神秘的按钮 ========== */
@@ -887,9 +945,18 @@
         </div>
     </div>
 
-    <!-- 音乐盒：进入音乐厅 -->
+    <!-- 音乐盒：进入音乐厅（3D 唱片机） -->
     <a id="musicBox" href="https://pillager-outpost.github.io/2901space/music.html" title="音乐厅" aria-label="打开音乐厅">
-        <span class="music-note">♪</span>
+        <span class="jukebox-cube" aria-hidden="true">
+            <span class="cube-face top"></span>
+            <span class="cube-face front"></span>
+            <span class="cube-face right"></span>
+            <span class="cube-face left"></span>
+            <span class="cube-face back"></span>
+            <span class="cube-face bottom"></span>
+        </span>
+        <span class="cube-shadow" aria-hidden="true"></span>
+        <span class="music-note" aria-hidden="true">♪</span>
     </a>
 
     <!-- 神秘的按钮 -->
