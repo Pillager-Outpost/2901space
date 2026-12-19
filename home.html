@@ -482,6 +482,48 @@
     }
     .news-ack:hover { transform: translateY(-1px); filter: brightness(1.06); }
 
+    /* ========== 音乐盒（右下角） ========== */
+    #musicBox {
+        position: fixed;
+        right: 22px;
+        bottom: 78px;
+        width: 54px;
+        height: 54px;
+        display: block;
+        border-radius: 10px;
+        background-color: #6b4f35;
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
+        background-size: 100% 100%;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        border: 2px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(0,0,0,0.25);
+        z-index: 999;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    #musicBox:hover {
+        transform: translateY(-3px) scale(1.04);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(0,0,0,0.25);
+        filter: brightness(1.06);
+    }
+    #musicBox:active { transform: translateY(0) scale(0.98); }
+    #musicBox .music-note {
+        position: absolute;
+        top: -10px;
+        right: -6px;
+        font-size: 18px;
+        color: #fbbf24;
+        text-shadow: 0 2px 6px rgba(0,0,0,0.35);
+        pointer-events: none;
+        animation: musicNoteBob 2.2s ease-in-out infinite;
+    }
+    @keyframes musicNoteBob {
+        0%, 100% { transform: translateY(0) rotate(-10deg); }
+        50% { transform: translateY(-4px) rotate(10deg); }
+    }
+
     /* ========== 神秘的按钮 ========== */
     #prankBtn {
         position: fixed; right: 20px; bottom: 20px;
@@ -844,6 +886,11 @@
             <button class="btn news-ack" id="newsAckBtn">我已知晓</button>
         </div>
     </div>
+
+    <!-- 音乐盒：进入音乐厅 -->
+    <a id="musicBox" href="https://pillager-outpost.github.io/2901space/music.html" title="音乐厅" aria-label="打开音乐厅">
+        <span class="music-note">♪</span>
+    </a>
 
     <!-- 神秘的按钮 -->
     <button id="prankBtn" title="神秘的按钮">🔮 神秘的按钮</button>
