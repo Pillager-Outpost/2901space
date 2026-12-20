@@ -672,7 +672,7 @@
             </div>
             <div style="margin-top:20px">
                 <button id="themeToggle" class="btn" type="button">🌙 深色模式</button>
-                <a class="btn" style="margin-left:10px" href="https://pillager-outpost.github.io/2901space/minesweeper.html">💣 扫雷</a>
+                <a id="minesweeperBtn" class="btn" style="margin-left:10px" href="https://pillager-outpost.github.io/2901space/minesweeper.html">💣 扫雷</a>
             </div>
         </div>
 
@@ -993,6 +993,22 @@
                 }
             }
         });
+    </script>
+
+    <script>
+    (function(){
+        function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ try { return sessionStorage.getItem(k); } catch(e2){ return null; } } }
+        var token = safeGet('token');
+        var btn = document.getElementById('minesweeperBtn');
+        if (!btn || !token) return;
+        fetch('https://htufjnhmowvfocwukrft.supabase.co/functions/v1/get_user', {
+            method:'POST',
+            headers:{'Content-Type':'application/json','apikey':'sb_publishable_X5i03Y12PA5L71QARR9TIw_6FOlJpVr','Authorization':'Bearer '+token},
+            body: JSON.stringify({})
+        }).then(function(r){return r.json()}).then(function(d){
+            if (d && d.ok && d.level === 'teacher') btn.style.display = 'none';
+        }).catch(function(){});
+    })();
     </script>
 </body>
 </html>
