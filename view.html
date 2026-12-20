@@ -150,7 +150,7 @@
     </div>
 
     <script>
-        function safeGet(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } }
+        function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 
         var LOGIN_URL = 'https://pillager-outpost.github.io/2901space/login.html';
         var SUPABASE_URL = 'https://htufjnhmowvfocwukrft.supabase.co';
@@ -159,6 +159,7 @@
         var CANVAS_URL   = SUPABASE_URL + '/functions/v1/canvas';
 
         var token = safeGet('token');
+        var AUTH_TOKEN = token || '';
         var currentUsername = safeGet('username');
         var currentLevel = '';
         var lastImage = '';
@@ -191,7 +192,7 @@
         function canvasApi(body) {
             return fetch(CANVAS_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY },
+                headers: { 'Content-Type': 'application/json', 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY) },
                 body: JSON.stringify(body)
             }).then(function (r) { return r.json().catch(function () { return {}; }); });
         }
@@ -215,8 +216,8 @@
             try {
                 var res = await fetch(GET_USER_URL, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY },
-                    body: JSON.stringify({ username: currentUsername })
+                    headers: { 'Content-Type': 'application/json', 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY) },
+                    body: JSON.stringify({})
                 });
                 var data = await res.json();
                 if (res.ok && data.ok && ['student', 'admin'].indexOf(data.level) !== -1) {
@@ -287,7 +288,7 @@
             var btn = this;
             btn.disabled = true;
             try {
-                var r = await canvasApi({ action: 'reset', currentUser: currentUsername });
+                var r = await canvasApi({ action: 'reset',  });
                 if (!r.ok) throw new Error(r.msg || '清除失败');
                 await loadArt();
                 alert('画布已清空');

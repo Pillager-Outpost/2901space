@@ -213,7 +213,7 @@
     </div>
 
     <script>
-        function safeGet(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } }
+        function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
         function safeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 
         // 主题控制
@@ -245,6 +245,7 @@
 
         var currentUsername = safeGet('username');
         var token = safeGet('token');
+        var AUTH_TOKEN = token || '';
         var tableBody = document.getElementById('tableBody');
         var usersData = [];
         var pwdVisible = {};
@@ -261,7 +262,7 @@
                 headers: {
                     'Content-Type': 'application/json',
                     'apikey': SUPABASE_ANON_KEY,
-                    'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+                    'Authorization': 'Bearer ' + (AUTH_TOKEN || SUPABASE_ANON_KEY)
                 },
                 body: JSON.stringify(payload)
             });
@@ -270,7 +271,7 @@
 
         async function initUsers() {
             try {
-                var data = await apiCall({ action: 'list', currentUser: currentUsername });
+                var data = await apiCall({ action: 'list' });
                 if (!data.ok) {
                     alert(data.msg || '身份验证失败');
                     window.location.href = 'https://pillager-outpost.github.io/2901space/home.html';
@@ -310,7 +311,7 @@
                             </div>
                             <div style="font-size:0.8em; color:var(--text-muted);">${realName}</div>
                         </td>
-                        <td class="pwd-cell" id="pwd-${index}">••••••</td>
+                        <td class="pwd-cell" id="pwd-${index}" style="color:var(--text-muted)">（已隐藏）</td>
                         <td>
                             <select class="level-select" onchange="changeLevel(${index}, this.value)" ${isSelf ? 'disabled title="不能修改自己的权限"' : ''}>
                                 <option value="student" ${user.level === 'student' ? 'selected' : ''}>student</option>
@@ -351,7 +352,7 @@
             try {
                 var data = await apiCall({
                     action: 'delete',
-                    currentUser: currentUsername,
+                    
                     targetUser: user.username
                 });
                 if (data.ok) {
@@ -371,7 +372,7 @@
             try {
                 var data = await apiCall({
                     action: 'update_level',
-                    currentUser: currentUsername,
+                    
                     targetUser: user.username,
                     newLevel: newLevel
                 });
@@ -423,7 +424,7 @@
                 try {
                     var data = await apiCall({
                         action: 'update_username',
-                        currentUser: currentUsername,
+                        
                         targetUser: user.username,
                         newUsername: newUsername
                     });

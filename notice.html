@@ -409,7 +409,7 @@
     </div>
 
     <script>
-        function safeGet(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } }
+        function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
         function safeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 
         /* ========== Supabase 配置 ========== */
@@ -417,6 +417,7 @@
         var ANON_KEY       = 'sb_publishable_X5i03Y12PA5L71QARR9TIw_6FOlJpVr';
         var GET_USER_URL   = SUPABASE_URL + '/functions/v1/get_user';
         var DELETE_URL     = SUPABASE_URL + '/functions/v1/delete_notice';
+        var AUTH_TOKEN     = safeGet('token') || '';
 
         /* ========== 账号拼接：拆 / 拼 ========== */
         // 主键形如：liu_zhizhong_0刘智中0_
@@ -475,9 +476,9 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'apikey': ANON_KEY,
-                        'Authorization': 'Bearer ' + ANON_KEY
+                        'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY)
                     },
-                    body: JSON.stringify({ username: currentUsername })
+                    body: JSON.stringify({})
                 });
                 var data = await res.json();
                 isAdmin = !!(res.ok && data.ok && data.level === 'admin');
@@ -515,7 +516,7 @@
                     {
                         headers: {
                             'apikey': ANON_KEY,
-                            'Authorization': 'Bearer ' + ANON_KEY
+                            'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY)
                         }
                     }
                 );
@@ -600,7 +601,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'apikey': ANON_KEY,
-                        'Authorization': 'Bearer ' + ANON_KEY
+                        'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY)
                     },
                     body: JSON.stringify({
                         username: currentUsername,    // 当前登录者，服务端据此校验 admin
@@ -819,7 +820,7 @@
                         method: 'POST',
                         headers: {
                             'apikey': ANON_KEY,
-                            'Authorization': 'Bearer ' + ANON_KEY,
+                            'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY),
                             'Content-Type': 'application/json',
                             'Prefer': 'return=minimal'
                         },

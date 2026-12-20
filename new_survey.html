@@ -214,7 +214,7 @@
     </div>
 
     <script>
-        function safeGet(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } }
+        function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
         function safeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 
         var HOME_URL  = 'https://pillager-outpost.github.io/2901space/home.html';
@@ -225,6 +225,7 @@
         var SURVEY_URL   = SUPABASE_URL + '/functions/v1/survey';
 
         var token = safeGet('token');
+        var AUTH_TOKEN = token || '';
         var currentUsername = safeGet('username');
 
         /* ========== 主题 ========== */
@@ -269,8 +270,8 @@
             try {
                 var res = await fetch(GET_USER_URL, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY },
-                    body: JSON.stringify({ username: currentUsername })
+                    headers: { 'Content-Type': 'application/json', 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY) },
+                    body: JSON.stringify({})
                 });
                 var data = await res.json();
                 if (res.ok && data.ok && data.level === 'admin') return true;
@@ -388,8 +389,8 @@
             try {
                 var res = await fetch(SURVEY_URL, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY },
-                    body: JSON.stringify({ action: 'get_config', currentUser: currentUsername })
+                    headers: { 'Content-Type': 'application/json', 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY) },
+                    body: JSON.stringify({ action: 'get_config',  })
                 });
                 var data = await res.json();
                 if (res.ok && data.ok && data.data && Array.isArray(data.data.groups)) {
@@ -417,8 +418,8 @@
             try {
                 var res = await fetch(SURVEY_URL, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY },
-                    body: JSON.stringify({ action: 'publish', currentUser: currentUsername, config: SURVEY_DATA })
+                    headers: { 'Content-Type': 'application/json', 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY) },
+                    body: JSON.stringify({ action: 'publish',  config: SURVEY_DATA })
                 });
                 var data = await res.json().catch(function () { return {}; });
                 if (!res.ok || !data.ok) throw new Error(data.msg || ('发布失败：' + res.status));

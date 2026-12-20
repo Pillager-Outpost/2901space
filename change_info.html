@@ -364,7 +364,7 @@
     </div>
 
     <script>
-        function safeGet(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } }
+        function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
         function safeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
         function safeRemove(k){ try { localStorage.removeItem(k); } catch(e){} }
 
@@ -460,9 +460,10 @@
 
         /* ========== 方式一：Edge Function 代理 ========== */
         async function changeByEdge(payload) {
+            var token = safeGet('token') || '';
             var res = await fetch(SUPABASE_URL + '/functions/v1/' + EDGE_FN, {
                 method: 'POST',
-                headers: headers(),
+                headers: headers({ 'Authorization': 'Bearer ' + token }),
                 body: JSON.stringify(payload)
             });
 
@@ -564,7 +565,6 @@
             }
 
             var payload = {
-                username: username,
                 oldPassword: oldPwd,
                 newUsername: newUser || '',
                 newPassword: newPwd || ''

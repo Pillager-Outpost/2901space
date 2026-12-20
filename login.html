@@ -224,16 +224,6 @@
     }
     input:focus { border-color: var(--accent); }
 
-    .remember-row {
-        display: inline-flex; align-items: center; gap: 8px;
-        font-size: 0.9em; color: var(--text-muted);
-        margin: -4px 0 18px; cursor: pointer; user-select: none;
-    }
-    .remember-row input {
-        width: 16px; height: 16px; margin: 0;
-        accent-color: var(--accent); cursor: pointer;
-    }
-
     .btn {
         width: 100%;
         padding: 13px 16px;
@@ -338,11 +328,6 @@
         <label for="password">密码</label>
         <input type="password" id="password" placeholder="注册时填的密码" autocomplete="current-password">
 
-        <label class="remember-row" for="rememberLogin" title="不勾选时仅在当前标签页保持登录">
-            <input type="checkbox" id="rememberLogin" checked>
-            <span>记住登录</span>
-        </label>
-
         <button class="btn" id="loginBtn" type="button">登录</button>
 
         <p class="msg" id="msg"></p>
@@ -432,26 +417,7 @@
 
         var realnameEl = document.getElementById('realname');
         var loginBtn = document.getElementById('loginBtn');
-        var rememberEl = document.getElementById('rememberLogin');
         var msg = document.getElementById('msg');
-
-        // 记住登录：默认勾选；上次取消过则保持取消
-        if (safeGet('rememberLogin') === '0') rememberEl.checked = false;
-
-        function saveAuth(auth, remember) {
-            var keys = ['token', 'username', 'displayName'];
-            safeSet('rememberLogin', remember ? '1' : '0');
-            keys.forEach(function (k) {
-                try {
-                    if (remember) sessionStorage.removeItem(k);
-                    else localStorage.removeItem(k);
-                } catch (e) {}
-                try {
-                    if (remember) localStorage.setItem(k, auth[k]);
-                    else sessionStorage.setItem(k, auth[k]);
-                } catch (e) {}
-            });
-        }
 
         function showMsg(text, type) {
             msg.textContent = text;
@@ -489,18 +455,16 @@
                 var data = await res.json().catch(function () { return {}; });
 
                 if (res.ok && data.ok) {
-                    saveAuth({
-                        token: data.token,
-                        username: combined,
-                        displayName: realname
-                    }, rememberEl.checked);
+                    safeSet('token', data.token);
+                    safeSet('username', data.username || combined);
+                    safeSet('displayName', realname);
 
-                    showMsg('登录成功！正在跳转…', 'ok');
+                    showMsg('登录成功！正在跳转...', 'ok');
                     setTimeout(function () {
                         window.location.href = HOME_URL;
                     }, 1200);
                 } else {
-                    showMsg(data.msg || ('登录失败：' + res.status), 'error');
+                    showMsg(data.msg || ('登录失败（' + res.status + '）'), 'error');
                 }
             } catch (e) {
                 console.error(e);

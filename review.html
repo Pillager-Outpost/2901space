@@ -208,7 +208,7 @@
     </div>
 
     <script>
-        function safeGet(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } }
+        function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
         function safeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 
         // 主题控制
@@ -240,6 +240,7 @@
 
         var currentUsername = safeGet('username');
         var token = safeGet('token');
+        var AUTH_TOKEN = token || '';
         var tableBody = document.getElementById('tableBody');
 
         if (!currentUsername || !token) {
@@ -256,11 +257,10 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+                        'Authorization': 'Bearer ' + (AUTH_TOKEN || SUPABASE_ANON_KEY)
                     },
                     body: JSON.stringify({
-                        action: 'list',
-                        currentUser: currentUsername
+                        action: 'list'
                     })
                 });
 
@@ -304,13 +304,13 @@
                             <strong>${displayName}</strong><br>
                             <span style="font-size:0.85em; color:var(--text-muted)">${realName}</span>
                         </td>
-                        <td style="font-family:monospace">${item.password}</td>
+                        <td style="font-family:monospace;color:var(--text-muted)">（已隐藏）</td>
                         <td>
                             <div class="actions">
-                                <button class="btn btn-reject" onclick="processReview('reject', '${item.username}', '${item.password}')">拒绝</button>
-                                <button class="btn btn-student" onclick="processReview('approve', '${item.username}', '${item.password}', 'student')">加学生</button>
-                                <button class="btn btn-teacher" onclick="processReview('approve', '${item.username}', '${item.password}', 'teacher')">加教师</button>
-                                <button class="btn btn-admin" onclick="processReview('approve', '${item.username}', '${item.password}', 'admin')">加管理</button>
+                                <button class="btn btn-reject" onclick="processReview('reject', '${item.username}', '', '')">拒绝</button>
+                                <button class="btn btn-student" onclick="processReview('approve', '${item.username}', '', 'student')">加学生</button>
+                                <button class="btn btn-teacher" onclick="processReview('approve', '${item.username}', '', 'teacher')">加教师</button>
+                                <button class="btn btn-admin" onclick="processReview('approve', '${item.username}', '', 'admin')">加管理</button>
                             </div>
                         </td>
                     </tr>
@@ -330,13 +330,11 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+                        'Authorization': 'Bearer ' + (AUTH_TOKEN || SUPABASE_ANON_KEY)
                     },
                     body: JSON.stringify({
                         action: action,
-                        currentUser: currentUsername,
                         targetUser: targetUser,
-                        targetPass: targetPass,
                         targetLevel: targetLevel
                     })
                 });

@@ -151,33 +151,6 @@
         100% { transform: scale(0); opacity: 0; }
     }
 
-    .back-main {
-        position: fixed;
-        top: 16px;
-        left: 16px;
-        z-index: 1000;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 14px;
-        font-size: 0.9em;
-        font-family: inherit;
-        color: var(--text-muted);
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        text-decoration: none;
-        box-shadow: var(--shadow);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
-    }
-    .back-main:hover {
-        color: var(--accent);
-        border-color: var(--accent);
-        transform: translateY(-1px);
-    }
-
     .container {
         max-width: 480px;
         width: 100%;
@@ -185,7 +158,7 @@
         flex-direction: column;
         gap: 20px;
         animation: fadeUp 0.5s ease both;
-        margin-top: 56px;
+        margin-top: 10px;
         position: relative;
         z-index: 10;
     }
@@ -451,137 +424,6 @@
     }
     .egg-hint { font-size: 0.85em; color: var(--text-muted); margin-top: 16px; }
 
-    /* ========== 新闻弹窗 ========== */
-    #newsModal { z-index: 1100; }
-
-    .news-box {
-        max-width: 460px; max-height: 82vh;
-        display: flex; flex-direction: column;
-    }
-
-    .news-title {
-        font-size: 1.25em; font-weight: normal;
-        text-align: center; color: var(--accent); margin-bottom: 16px;
-    }
-
-    .news-body {
-        flex: 1; min-height: 0; overflow-y: auto;
-        font-size: 0.95em; line-height: 1.8;
-        white-space: pre-wrap; word-break: break-word;
-        color: var(--text); background: var(--bg-hover);
-        border: 1px solid var(--border); border-radius: 12px;
-        padding: 14px 16px; margin-bottom: 16px;
-        transition: background var(--t-color), border-color var(--t-color), color var(--t-color);
-    }
-    .news-body::-webkit-scrollbar { width: 6px; }
-    .news-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-    .news-ack {
-        width: 100%; margin: 0; padding: 10px;
-        background: var(--accent); color: #fff;
-    }
-    .news-ack:hover { transform: translateY(-1px); filter: brightness(1.06); }
-
-    /* ========== 音乐盒（右下角，3D 唱片机） ========== */
-    #musicBox {
-        position: fixed;
-        right: 24px;
-        bottom: 84px;
-        width: 64px;
-        height: 76px;
-        display: block;
-        z-index: 999;
-        text-decoration: none;
-        perspective: 260px;
-        cursor: pointer;
-    }
-    #musicBox .jukebox-cube {
-        position: absolute;
-        left: 8px;
-        bottom: 6px;
-        width: 48px;
-        height: 48px;
-        transform-style: preserve-3d;
-        transform: rotateX(-28deg) rotateY(-38deg);
-        transition: transform 0.25s ease;
-    }
-    #musicBox:hover .jukebox-cube {
-        transform: rotateX(-32deg) rotateY(-52deg) translateY(-4px);
-    }
-    #musicBox:active .jukebox-cube {
-        transform: rotateX(-24deg) rotateY(-38deg) translateY(1px);
-        transition-duration: 0.1s;
-    }
-    #musicBox .cube-face {
-        position: absolute;
-        width: 48px;
-        height: 48px;
-        background-size: 100% 100%;
-        image-rendering: pixelated;
-        image-rendering: crisp-edges;
-        backface-visibility: hidden;
-    }
-    #musicBox .cube-face.top {
-        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEWUXUF7UDlaPClaNCA1LyspKCAYFRRILfkKAAAAT0lEQVR42gXBgQHCAAwEIb7G/SeuJ9xXJljj/Mogs+dU2pSmS2MfL5oDGMgNGMABAFwBwBwAwAEAnAWAdgABDhCgY+FVbG7DyMZ2HgHW+APmMyJEBROnpQAAAABJRU5ErkJggg==");
-        transform: rotateX(90deg) translateZ(24px);
-        filter: brightness(1.05);
-    }
-    #musicBox .cube-face.front {
-        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
-        transform: translateZ(24px);
-    }
-    #musicBox .cube-face.right {
-        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
-        transform: rotateY(90deg) translateZ(24px);
-        filter: brightness(0.72);
-    }
-    #musicBox .cube-face.left {
-        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
-        transform: rotateY(-90deg) translateZ(24px);
-        filter: brightness(0.82);
-    }
-    #musicBox .cube-face.back {
-        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
-        transform: rotateY(180deg) translateZ(24px);
-        filter: brightness(0.62);
-    }
-    #musicBox .cube-face.bottom {
-        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUpKCBaPCl7UDlaNCCUXUFBKBgMz/1lAAAAVUlEQVR42mWPQQrDAAzDFMX+/5cHa0u31kEngSC8NyaaJMYBTK+zAmm2exIgafbADeDt1wA5vF8E/G0MMN7+3RCI66Phdk8GcOp6UIFp68UA87f38x9rNwKFW4i4kgAAAABJRU5ErkJggg==");
-        transform: rotateX(-90deg) translateZ(24px);
-        filter: brightness(0.5);
-    }
-    #musicBox .cube-shadow {
-        position: absolute;
-        left: 10px;
-        bottom: 0;
-        width: 46px;
-        height: 14px;
-        background: radial-gradient(ellipse at center, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.0) 72%);
-        transform: scaleY(0.7);
-        filter: blur(2px);
-        pointer-events: none;
-        transition: transform 0.25s ease, opacity 0.25s ease;
-    }
-    #musicBox:hover .cube-shadow {
-        transform: scaleY(0.65) scaleX(0.95);
-        opacity: 0.8;
-    }
-    #musicBox .music-note {
-        position: absolute;
-        top: -2px;
-        right: 2px;
-        font-size: 18px;
-        color: #fbbf24;
-        text-shadow: 0 2px 6px rgba(0,0,0,0.35);
-        pointer-events: none;
-        animation: musicNoteBob 2.2s ease-in-out infinite;
-        z-index: 2;
-    }
-    @keyframes musicNoteBob {
-        0%, 100% { transform: translateY(0) rotate(-10deg); }
-        50% { transform: translateY(-5px) rotate(10deg); }
-    }
-
     /* ========== 神秘的按钮 ========== */
     #prankBtn {
         position: fixed; right: 20px; bottom: 20px;
@@ -608,18 +450,6 @@
     body.prank-mode #prankBtn {
         transition: background 0.2s, color 0.2s, border-color 0.2s;
         will-change: transform;
-    }
-
-    /* 点击“恢复原状”后缓慢归位，外来卡片同步淡出 */
-    body.prank-mode.prank-restoring .menu-item,
-    body.prank-mode.prank-restoring #cardWrap,
-    body.prank-mode.prank-restoring #prankBtn,
-    body.prank-mode.prank-restoring .visitor-card {
-        transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.4s ease !important;
-    }
-    body.prank-mode.prank-restoring .settings-btn {
-        animation: none !important;
-        transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
     /* 齿轮（设置按钮）持续转动；--gx/--gy 由 JS 更新，实现飞出原卡片 */
@@ -842,8 +672,6 @@
 </head>
 <body>
 
-    <a class="back-main" href="https://pillager-outpost.github.io/2901space/">← 返回主站</a>
-
     <!-- 泡泡容器 -->
     <div id="bubble-container"></div>
 
@@ -936,36 +764,13 @@
         </div>
     </div>
 
-    <!-- 新闻弹窗 -->
-    <div class="modal-overlay" id="newsModal">
-        <div class="modal-box news-box">
-            <h2 class="news-title">📰 新闻</h2>
-            <div class="news-body" id="newsBody"></div>
-            <button class="btn news-ack" id="newsAckBtn">我已知晓</button>
-        </div>
-    </div>
-
-    <!-- 音乐盒：进入音乐厅（3D 唱片机） -->
-    <a id="musicBox" href="https://pillager-outpost.github.io/2901space/music.html" title="音乐厅" aria-label="打开音乐厅">
-        <span class="jukebox-cube" aria-hidden="true">
-            <span class="cube-face top"></span>
-            <span class="cube-face front"></span>
-            <span class="cube-face right"></span>
-            <span class="cube-face left"></span>
-            <span class="cube-face back"></span>
-            <span class="cube-face bottom"></span>
-        </span>
-        <span class="cube-shadow" aria-hidden="true"></span>
-        <span class="music-note" aria-hidden="true">♪</span>
-    </a>
-
     <!-- 神秘的按钮 -->
     <button id="prankBtn" title="神秘的按钮">🔮 神秘的按钮</button>
 
     <script>
-        function safeGet(k){ try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch(e){ return null; } }
+        function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
         function safeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
-        function safeRemove(k){ try { localStorage.removeItem(k); } catch(e){} try { sessionStorage.removeItem(k); } catch(e){} }
+        function safeRemove(k){ try { localStorage.removeItem(k); } catch(e){} }
 
         // ========== 登录拦截 ==========
         var token = safeGet('token');
@@ -1044,6 +849,7 @@
         // ========== 动态权限菜单 ==========
         var SUPABASE_URL = 'https://htufjnhmowvfocwukrft.supabase.co';
         var GET_USER_URL = SUPABASE_URL + '/functions/v1/get_user';
+        var AUTH_TOKEN = safeGet('token') || '';
         var SUPABASE_ANON_KEY = 'sb_publishable_X5i03Y12PA5L71QARR9TIw_6FOlJpVr';
 
         var menuContainer = document.getElementById('menuContainer');
@@ -1103,9 +909,9 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+                        'Authorization': 'Bearer ' + (AUTH_TOKEN || SUPABASE_ANON_KEY)
                     },
-                    body: JSON.stringify({ username: currentUsername })
+                    body: JSON.stringify({})
                 });
 
                 var data = await res.json();
@@ -1145,49 +951,6 @@
             safeRemove('displayName');
             window.location.href = 'https://pillager-outpost.github.io/2901space/';
         });
-
-        // ========== 新闻弹窗 ==========
-        var newsModal = document.getElementById('newsModal');
-        var newsBody = document.getElementById('newsBody');
-        var newsAckBtn = document.getElementById('newsAckBtn');
-        var pendingNewsId = null;
-
-        function getLastReadNewsId() {
-            try { return localStorage.getItem('lastReadNewsId'); } catch (e) { return null; }
-        }
-        function setLastReadNewsId(id) {
-            try { localStorage.setItem('lastReadNewsId', id); } catch (e) {}
-        }
-
-        newsAckBtn.addEventListener('click', function () {
-            if (pendingNewsId !== null) setLastReadNewsId(pendingNewsId);
-            newsModal.classList.remove('show');
-        });
-
-        function checkNews() {
-            fetch('https://pillager-outpost.github.io/2901space/news.txt', { cache: 'no-store' })
-                .then(function (res) {
-                    if (!res.ok) throw new Error('news.txt ' + res.status);
-                    return res.text();
-                })
-                .then(function (text) {
-                    var lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
-                    var m = /^id\s*=\s*(.+)$/i.exec((lines[0] || '').trim());
-                    if (!m) return;
-
-                    var newsId = m[1].trim();
-                    if (!newsId || getLastReadNewsId() === newsId) return;
-
-                    var content = lines.slice(1).join('\n').replace(/^\s*\n/, '').replace(/\s+$/, '');
-                    if (!content) return;
-
-                    pendingNewsId = newsId;
-                    newsBody.textContent = content;
-                    newsModal.classList.add('show');
-                })
-                .catch(function (e) { console.warn('新闻加载失败：', e); });
-        }
-        if (token && displayName && currentUsername) checkNews();
 
         // ========== 泡泡系统 & 彩蛋 ==========
         var bubbleContainer = document.getElementById('bubble-container');
@@ -1941,7 +1704,8 @@
             prankRAF = requestAnimationFrame(prankStep);
         }
 
-        function finishPrankRestore() {
+        function stopPrank() {
+            if (prankRAF) { cancelAnimationFrame(prankRAF); prankRAF = null; }
             prankItems.forEach(function (it) {
                 it.el.style.transform = '';
                 it.el.style.transformOrigin = '';
@@ -1955,50 +1719,10 @@
                 if (v.el.parentNode) v.el.parentNode.removeChild(v.el);
             });
             visitors = [];
-            document.body.classList.remove('prank-restoring');
             document.body.classList.remove('prank-mode');
             document.body.classList.remove('physics-on');
             prankBtn.textContent = '🔮 神秘的按钮';
-            prankBusy = false;
-        }
-
-        function stopPrank() {
-            if (prankRAF) { cancelAnimationFrame(prankRAF); prankRAF = null; }
             prankOn = false;
-            prankBusy = true;
-
-            // 先记录当前视觉状态，再交给 CSS 过渡缓慢回到原位
-            var snapshot = prankItems.map(function (it) {
-                var computed = getComputedStyle(it.el);
-                return {
-                    el: it.el,
-                    transform: computed.transform === 'none' ? 'none' : computed.transform
-                };
-            });
-            var leavingVisitors = visitors.slice();
-
-            prankBtn.textContent = '⏳ 正在恢复…';
-
-            snapshot.forEach(function (item) {
-                item.el.style.transform = item.transform;
-            });
-
-            document.body.classList.add('prank-restoring');
-            void document.body.offsetWidth;   // 确保从当前姿态开始过渡
-
-            snapshot.forEach(function (item) {
-                item.el.style.transform = '';
-            });
-
-            leavingVisitors.forEach(function (v) {
-                var baseTransform = v.el.style.transform || 'none';
-                v.el.style.transition = 'transform 1.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.4s ease';
-                v.el.style.transform =
-                    (baseTransform === 'none' ? '' : baseTransform + ' ') + 'scale(0.86)';
-                v.el.style.opacity = '0';
-            });
-
-            setTimeout(finishPrankRestore, 1900);
         }
 
         function startPrank() {
