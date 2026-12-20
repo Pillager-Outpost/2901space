@@ -319,9 +319,12 @@
             <div class="track-wrap">
                 <div class="track-head">
                     <div class="track-label">音轨可视化（音高 × 音长）</div>
-                    <div class="pitch-readout">当前音高<strong id="currentPitch">--</strong></div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div class="pitch-readout">当前音高<strong id="currentPitch">--</strong></div>
+                        <button id="rhythmBtn" type="button" title="音游模式" aria-label="音游模式" style="width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);cursor:pointer;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;">🎵</button>
+                    </div>
                 </div>
-                <div class="track-viewport" id="trackViewport" title="双击音轨可进入音游模式">
+                <div class="track-viewport" id="trackViewport" title="点击 🎵 可进入音游模式">
                     <div class="pitch-axis" id="pitchAxis"></div>
                     <div class="track-lanes" id="trackLanes">
                         <div class="notes-layer" id="notesLayer"></div>
@@ -332,9 +335,9 @@
                 </div>
                 <div class="game-hud" id="gameHud">
                     <div>音游模式：点击/空格判定 <strong id="gameScore">0</strong> 分</div>
-                    <div>连击 <strong id="gameCombo">0</strong> · <span id="gameStatus">双击音轨退出</span></div>
+                    <div>连击 <strong id="gameCombo">0</strong> · <span id="gameStatus">点击 🎵 退出</span></div>
                 </div>
-                <div class="track-hint">方块纵向位置表示音高（C3 - E6），宽度表示音长；音轨覆盖整首歌曲并平滑向左移动。双击音轨可进入简易音游模式（教师端不可触发）。</div>
+                <div class="track-hint">方块纵向位置表示音高（C3 - E6），宽度表示音长；音轨覆盖整首歌曲并平滑向左移动。点击 🎵 可进入简易音游模式（教师端不可触发）。</div>
             </div>
 
             <audio id="audio" preload="metadata" src="https://pillager-outpost.github.io/2901space/star.mp3"></audio>
@@ -1171,19 +1174,22 @@
             function resetGame() {
                 gameScore = 0; gameCombo = 0; judged = {};
                 gameScoreEl.textContent = '0'; gameComboEl.textContent = '0';
-                gameStatusEl.textContent = '双击音轨退出';
+                gameStatusEl.textContent = '点击 🎵 退出';
                 for (var i=0;i<noteEls.length;i++) noteEls[i].style.opacity = '';
             }
             function setGameMode(on) {
                 gameMode = !!on;
                 trackViewport.classList.toggle('game-mode', gameMode);
                 gameHud.classList.toggle('show', gameMode);
+                rhythmBtn.style.background = gameMode ? 'var(--btn-bg)' : 'var(--input-bg)';
+                rhythmBtn.style.color = gameMode ? 'var(--btn-text)' : 'var(--text)';
+                rhythmBtn.style.borderColor = gameMode ? 'var(--btn-bg)' : 'var(--border)';
                 if (gameMode) {
                     resetGame();
                     gameStatusEl.textContent = '播放中按空格/点击判定';
                     if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function(){}); }
                 } else {
-                    gameStatusEl.textContent = '双击音轨退出';
+                    gameStatusEl.textContent = '点击 🎵 退出';
                     for (var i=0;i<noteEls.length;i++) noteEls[i].style.opacity = '';
                 }
             }
@@ -1216,8 +1222,10 @@
                 }
             }
 
-            trackViewport.addEventListener('dblclick', async function (e) {
+            var rhythmBtn = document.getElementById('rhythmBtn');
+            rhythmBtn.addEventListener('click', async function (e) {
                 e.preventDefault();
+                e.stopPropagation();
                 var level = await ensureLevel();
                 if (level === 'teacher') {
                     showJudge('教师端不可触发', false);
