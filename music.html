@@ -321,14 +321,20 @@
                     <div class="track-label">音轨可视化（音高 × 音长）</div>
                     <div class="pitch-readout">当前音高<strong id="currentPitch">--</strong></div>
                 </div>
-                <div class="track-viewport" id="trackViewport">
+                <div class="track-viewport" id="trackViewport" title="双击音轨可进入音游模式">
                     <div class="pitch-axis" id="pitchAxis"></div>
                     <div class="track-lanes" id="trackLanes">
                         <div class="notes-layer" id="notesLayer"></div>
                     </div>
                     <div class="playhead" aria-hidden="true"></div>
+                    <div class="hit-line" id="hitLine" aria-hidden="true"></div>
+                    <div class="judge-pop" id="judgePop"></div>
                 </div>
-                <div class="track-hint">方块纵向位置表示音高（C3 - E6），宽度表示音长；音轨覆盖整首歌曲并平滑向左移动。</div>
+                <div class="game-hud" id="gameHud">
+                    <div>音游模式：点击/空格判定 <strong id="gameScore">0</strong> 分</div>
+                    <div>连击 <strong id="gameCombo">0</strong> · <span id="gameStatus">双击音轨退出</span></div>
+                </div>
+                <div class="track-hint">方块纵向位置表示音高（C3 - E6），宽度表示音长；音轨覆盖整首歌曲并平滑向左移动。双击音轨可进入简易音游模式（教师端不可触发）。</div>
             </div>
 
             <audio id="audio" preload="metadata" src="https://pillager-outpost.github.io/2901space/star.mp3"></audio>
@@ -337,6 +343,19 @@
         <p class="tip">更多曲目敬请期待。</p>
     </div>
 
+    <style>
+        /* ===== 音游模式（双击音轨触发） ===== */
+        .track-viewport.game-mode { outline: 2px solid var(--accent); box-shadow: 0 0 0 4px rgba(14,165,233,0.10); cursor: pointer; }
+        .game-hud { display:none; margin-top:10px; font-size:0.85em; color:var(--text-muted); align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+        .game-hud.show { display:flex; }
+        .game-hud strong { color: var(--highlight-text); background: var(--highlight-bg); padding:1px 8px; border-radius:6px; }
+        .hit-line { display:none; position:absolute; left:50%; top:0; bottom:0; width:2px; background:#f59e0b; z-index:5; transform:translateX(-1px); box-shadow:0 0 0 2px rgba(245,158,11,0.12); }
+        .hit-line::after { content:'HIT'; position:absolute; top:6px; left:6px; font-size:10px; color:#f59e0b; font-family:Consolas,monospace; }
+        .track-viewport.game-mode .hit-line { display:block; }
+        .track-viewport.game-mode .playhead { background: rgba(14,165,233,0.35); }
+        .judge-pop { position:absolute; left:50%; top:10px; transform:translateX(-50%); font-size:14px; color:var(--accent); z-index:6; pointer-events:none; opacity:0; transition:opacity .15s, transform .15s; }
+        .judge-pop.show { opacity:1; transform:translateX(-50%) translateY(-4px); }
+    </style>
     <script>
         (function () {
             // ===== 主题 =====
@@ -1110,6 +1129,115 @@
             });
 
             window.addEventListener('resize', function () { updatePlayhead(audio.currentTime || 0); });
+
+            // ===== 简易音游模式（双击音轨触发，教师不可触发） =====
+            var trackViewport = document.getElementById('trackViewport');
+            var gameHud = document.getElementById('gameHud');
+            var gameScoreEl = document.getElementById('gameScore');
+            var gameComboEl = document.getElementById('gameCombo');
+            var gameStatusEl = document.getElementById('gameStatus');
+            var judgePop = document.getElementById('judgePop');
+            var gameMode = false;
+            var gameScore = 0;
+            var gameCombo = 0;
+            var userLevel = null;
+            var judged = {};
+
+            function getToken() { try { return localStorage.getItem('token') || sessionStorage.getItem('token') || ''; } catch (e) { return ''; } }
+            async function ensureLevel() {
+                if (userLevel) return userLevel;
+                var token = getToken();
+                if (!token) { userLevel = 'guest'; return userLevel; }
+                try {
+                    var res = await fetch('https://htufjnhmowvfocwukrft.supabase.co/functions/v1/get_user', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'apikey': 'sb_publishable_X5i03Y12PA5L71QARR9TIw_6FOlJpVr', 'Authorization': 'Bearer ' + token },
+                        body: JSON.stringify({})
+                    });
+                    var data = await res.json();
+                    if (res.ok && data && data.ok) userLevel = data.level || 'student';
+                    else userLevel = 'guest';
+                } catch (e) { userLevel = 'guest'; }
+                return userLevel;
+            }
+
+            function showJudge(text, good) {
+                judgePop.textContent = text;
+                judgePop.style.color = good ? 'var(--ok)' : 'var(--err)';
+                judgePop.classList.add('show');
+                clearTimeout(showJudge._t);
+                showJudge._t = setTimeout(function(){ judgePop.classList.remove('show'); }, 280);
+            }
+            function resetGame() {
+                gameScore = 0; gameCombo = 0; judged = {};
+                gameScoreEl.textContent = '0'; gameComboEl.textContent = '0';
+                gameStatusEl.textContent = '双击音轨退出';
+                for (var i=0;i<noteEls.length;i++) noteEls[i].style.opacity = '';
+            }
+            function setGameMode(on) {
+                gameMode = !!on;
+                trackViewport.classList.toggle('game-mode', gameMode);
+                gameHud.classList.toggle('show', gameMode);
+                if (gameMode) {
+                    resetGame();
+                    gameStatusEl.textContent = '播放中按空格/点击判定';
+                    if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function(){}); }
+                } else {
+                    gameStatusEl.textContent = '双击音轨退出';
+                    for (var i=0;i<noteEls.length;i++) noteEls[i].style.opacity = '';
+                }
+            }
+            function judgeHit() {
+                if (!gameMode) return;
+                var t = smoothTime();
+                var best = -1, bestDist = 999;
+                for (var i=0;i<noteEls.length;i++) {
+                    if (judged[i]) continue;
+                    var nt = parseFloat(noteEls[i].dataset.t || '0');
+                    var nd = parseFloat(noteEls[i].dataset.dur || '0');
+                    var center = nt + Math.min(nd, 0.35) * 0.5;
+                    var dist = Math.abs(center - t);
+                    if (dist < bestDist) { bestDist = dist; best = i; }
+                }
+                if (best >= 0 && bestDist <= 0.28) {
+                    judged[best] = true;
+                    noteEls[best].style.opacity = '0.25';
+                    gameCombo += 1;
+                    var add = bestDist < 0.10 ? 120 : (bestDist < 0.18 ? 80 : 50);
+                    add += Math.min(gameCombo, 20) * 2;
+                    gameScore += add;
+                    gameScoreEl.textContent = String(gameScore);
+                    gameComboEl.textContent = String(gameCombo);
+                    showJudge(bestDist < 0.10 ? 'Perfect +' + add : (bestDist < 0.18 ? 'Good +' + add : 'Hit +' + add), true);
+                } else {
+                    gameCombo = 0;
+                    gameComboEl.textContent = '0';
+                    showJudge('Miss', false);
+                }
+            }
+
+            trackViewport.addEventListener('dblclick', async function (e) {
+                e.preventDefault();
+                var level = await ensureLevel();
+                if (level === 'teacher') {
+                    showJudge('教师端不可触发', false);
+                    return;
+                }
+                setGameMode(!gameMode);
+            });
+            trackViewport.addEventListener('click', function (e) {
+                if (gameMode) { e.preventDefault(); judgeHit(); }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (!gameMode) return;
+                if (e.code === 'Space' || e.code === 'Enter') {
+                    var tag = (e.target && e.target.tagName || '').toLowerCase();
+                    if (tag === 'input' || tag === 'textarea' || tag === 'button') return;
+                    e.preventDefault();
+                    judgeHit();
+                }
+                if (e.code === 'Escape') setGameMode(false);
+            });
 
             buildAxis();
             loadTrack(0);
