@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function(){
+            try {
+                var a = localStorage.getItem('siteAnimations');
+                if (a === 'off') document.documentElement.setAttribute('data-anim','off');
+            } catch(e) {}
+        })();
+    </script>
 <title>软件介绍 · 2901 Space</title>
 <!-- 将网页标签页图标（Favicon）修改为橙色圆 + 🏝️ 岛屿 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23E54B38'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle'%3E🏝️%3C/text%3E%3C/svg%3E">
@@ -494,6 +502,26 @@
         .empty-state .empty-icon { font-size: 2.8em; }
         .empty-state h2 { font-size: 1.25em; }
     }
+
+    /* ========== 全局动画开关 ========== */
+    html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] *::after {
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* 点击返回按钮：边框扩散到屏幕外侧后跳转 */
+    .nav-expand-ring {
+        position: fixed;
+        z-index: 4000;
+        pointer-events: none;
+        border: 2px solid var(--accent);
+        background: linear-gradient(160deg, var(--bg1), var(--bg2));
+        box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.12), 0 0 24px rgba(14, 165, 233, 0.28);
+        opacity: 1;
+    }
 </style>
 </head>
 <body>
@@ -784,6 +812,58 @@
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }, 10);
         });
+    </script>
+<script>
+        /* ========== 返回按钮扩散动画 ========== */
+        (function () {
+            var navButtons = document.querySelectorAll('.back-home[href]');
+            if (!navButtons.length) return;
+            function animOff() {
+                try { return localStorage.getItem('siteAnimations') === 'off'; } catch (e) { return false; }
+            }
+            function expandTo(btn, targetUrl) {
+                if (animOff()) { window.location.href = targetUrl; return; }
+                if (document.getElementById('navExpandRing')) return;
+                var rect = btn.getBoundingClientRect();
+                var cx = rect.left + rect.width / 2;
+                var cy = rect.top + rect.height / 2;
+                var maxR = Math.max(
+                    Math.hypot(cx, cy),
+                    Math.hypot(window.innerWidth - cx, cy),
+                    Math.hypot(cx, window.innerHeight - cy),
+                    Math.hypot(window.innerWidth - cx, window.innerHeight - cy)
+                ) + 48;
+                var ring = document.createElement('div');
+                ring.id = 'navExpandRing';
+                ring.className = 'nav-expand-ring';
+                ring.style.left = (cx - rect.width / 2) + 'px';
+                ring.style.top = (cy - rect.height / 2) + 'px';
+                ring.style.width = rect.width + 'px';
+                ring.style.height = rect.height + 'px';
+                ring.style.borderRadius = '999px';
+                document.body.appendChild(ring);
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        ring.style.transition = 'left 0.85s cubic-bezier(0.4, 0, 0.2, 1), top 0.85s cubic-bezier(0.4, 0, 0.2, 1), width 0.85s cubic-bezier(0.4, 0, 0.2, 1), height 0.85s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.85s ease';
+                        ring.style.left = (cx - maxR) + 'px';
+                        ring.style.top = (cy - maxR) + 'px';
+                        ring.style.width = (maxR * 2) + 'px';
+                        ring.style.height = (maxR * 2) + 'px';
+                        ring.style.borderRadius = '50%';
+                    });
+                });
+                setTimeout(function () { window.location.href = targetUrl; }, 880);
+            }
+            navButtons.forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    var href = btn.getAttribute('href') || btn.href;
+                    if (!href || href === '#') return;
+                    e.preventDefault();
+                    expandTo(btn, btn.href);
+                });
+            });
+        })();
     </script>
 </body>
 </html>

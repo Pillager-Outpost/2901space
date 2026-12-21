@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function(){
+            try {
+                var a = localStorage.getItem('siteAnimations');
+                if (a === 'off') document.documentElement.setAttribute('data-anim','off');
+            } catch(e) {}
+        })();
+    </script>
 <title>404 · 2901 Space</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>">
 <style>
@@ -274,6 +282,15 @@
         .title { font-size: 1.3em; }
         .desc { font-size: 0.95em; }
         #themeToggle { top: 14px; right: 14px; width: 38px; height: 38px; font-size: 1em; }
+    }
+
+    /* ========== 全局动画开关 ========== */
+    html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] *::after {
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
     }
 </style>
 </head>

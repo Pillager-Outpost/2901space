@@ -331,6 +331,7 @@
                     </div>
                     <div class="playhead" aria-hidden="true"></div>
                     <div class="hit-line" id="hitLine" aria-hidden="true"></div>
+                    <div class="judge-ring" id="judgeRing" aria-hidden="true"><span class="ring-dot"></span></div>
                     <div class="judge-pop" id="judgePop"></div>
                 </div>
                 <div class="game-hud" id="gameHud">
@@ -347,8 +348,8 @@
     </div>
 
     <style>
-        /* ===== 音游模式（双击音轨触发） ===== */
-        .track-viewport.game-mode { outline: 2px solid var(--accent); box-shadow: 0 0 0 4px rgba(14,165,233,0.10); cursor: pointer; }
+        /* ===== 音游模式（🎵 按钮触发，类 Phigros） ===== */
+        .track-viewport.game-mode { outline: 2px solid var(--accent); box-shadow: 0 0 0 4px rgba(14,165,233,0.10); cursor: pointer; user-select:none; }
         .game-hud { display:none; margin-top:10px; font-size:0.85em; color:var(--text-muted); align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
         .game-hud.show { display:flex; }
         .game-hud strong { color: var(--highlight-text); background: var(--highlight-bg); padding:1px 8px; border-radius:6px; }
@@ -356,9 +357,76 @@
         .hit-line::after { content:'HIT'; position:absolute; top:6px; left:6px; font-size:10px; color:#f59e0b; font-family:Consolas,monospace; }
         .track-viewport.game-mode .hit-line { display:block; }
         .track-viewport.game-mode .playhead { background: rgba(14,165,233,0.35); }
-        .judge-pop { position:absolute; left:50%; top:10px; transform:translateX(-50%); font-size:14px; color:var(--accent); z-index:6; pointer-events:none; opacity:0; transition:opacity .15s, transform .15s; }
+        /* 旋转判定环（Phigros 风格） */
+        .judge-ring {
+            display:none; position:absolute; left:50%; top:50%; width:74px; height:74px;
+            margin-left:-37px; margin-top:-37px; border-radius:50%;
+            border:2px solid rgba(245,158,11,0.75); z-index:6; pointer-events:none;
+            box-shadow: 0 0 0 2px rgba(245,158,11,0.10), 0 0 18px rgba(245,158,11,0.18);
+            transform: rotate(0deg);
+        }
+        .judge-ring::before, .judge-ring::after {
+            content:''; position:absolute; left:50%; top:50%; background:#f59e0b; border-radius:2px; opacity:0.9;
+        }
+        .judge-ring::before { width:92px; height:2px; margin-left:-46px; margin-top:-1px; }
+        .judge-ring::after  { width:2px; height:92px; margin-left:-1px; margin-top:-46px; }
+        .judge-ring .ring-dot {
+            position:absolute; width:8px; height:8px; border-radius:50%; background:#f59e0b;
+            top:-4px; left:50%; margin-left:-4px; box-shadow:0 0 8px rgba(245,158,11,0.8);
+        }
+        .track-viewport.game-mode .judge-ring { display:block; animation: judgeSpin 2.4s linear infinite; }
+        .track-viewport.game-mode.holding .judge-ring {
+            border-color: rgba(56,189,248,0.95);
+            box-shadow: 0 0 0 2px rgba(56,189,248,0.12), 0 0 24px rgba(56,189,248,0.28);
+            animation-duration: 1.2s;
+        }
+        .track-viewport.game-mode.holding .judge-ring::before,
+        .track-viewport.game-mode.holding .judge-ring::after,
+        .track-viewport.game-mode.holding .judge-ring .ring-dot { background:#38BDF8; }
+        @keyframes judgeSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .judge-pop { position:absolute; left:50%; top:10px; transform:translateX(-50%); font-size:15px; font-weight:bold; color:var(--accent); z-index:7; pointer-events:none; opacity:0; transition:opacity .15s, transform .15s; text-shadow:0 2px 10px rgba(0,0,0,0.12); }
         .judge-pop.show { opacity:1; transform:translateX(-50%) translateY(-4px); }
-    </style>
+        /* 长按音符 */
+        .note-block.hold {
+            height: 10px;
+            border-radius: 6px;
+            background: linear-gradient(180deg, #FDE68A, #F59E0B);
+            box-shadow: 0 2px 8px rgba(245,158,11,0.28);
+        }
+        .note-block.hold::after {
+            content:''; position:absolute; right:-4px; top:50%; width:8px; height:8px; margin-top:-4px;
+            border-radius:50%; background:#FFF7D6; border:1px solid rgba(245,158,11,0.7);
+        }
+        .note-block.hold.holding {
+            filter: brightness(1.1) saturate(1.1);
+            box-shadow: 0 0 0 2px rgba(56,189,248,0.28), 0 0 14px rgba(56,189,248,0.30);
+            background: linear-gradient(180deg, #7DD3FC, #38BDF8);
+        }
+        .note-block.judged { opacity: 0.25; }
+        html[data-theme="dark"] .note-block.hold { border-color: rgba(255,255,255,0.12); }
+        /* 全局关闭动画时也关闭判定环旋转 */
+        html[data-anim="off"] .track-viewport.game-mode .judge-ring { animation: none !important; }
+    
+    /* ========== 全局动画开关 ========== */
+    html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] *::after {
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* 点击返回按钮：边框扩散到屏幕外侧后跳转 */
+    .nav-expand-ring {
+        position: fixed;
+        z-index: 4000;
+        pointer-events: none;
+        border: 2px solid var(--accent);
+        background: linear-gradient(160deg, var(--bg1), var(--bg2));
+        box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.12), 0 0 24px rgba(14, 165, 233, 0.28);
+        opacity: 1;
+    }
+</style>
     <script>
         (function () {
             // ===== 主题 =====
@@ -949,14 +1017,16 @@
                     var n = notes[i];
                     var midi = n.midi;
                     var el = document.createElement('div');
-                    el.className = 'note-block';
+                    var isHold = n.dur >= 0.55;
+                    el.className = 'note-block' + (isHold ? ' hold' : '');
                     el.style.left = (n.t * PX_PER_SEC) + 'px';
-                    el.style.width = Math.max(5, n.dur * PX_PER_SEC - 1) + 'px';
-                    el.style.top = noteY(midi) + 'px';
-                    el.title = pitchName(midi) + ' · ' + n.dur.toFixed(2) + 's';
+                    el.style.width = Math.max(6, n.dur * PX_PER_SEC - 1) + 'px';
+                    el.style.top = noteY(midi) + (isHold ? 1 : 0) + 'px';
+                    el.title = pitchName(midi) + ' · ' + n.dur.toFixed(2) + 's' + (isHold ? '（长按）' : '');
                     el.dataset.t = String(n.t);
                     el.dataset.dur = String(n.dur);
                     el.dataset.name = pitchName(midi);
+                    el.dataset.hold = isHold ? '1' : '0';
                     notesLayer.appendChild(el);
                     noteEls.push(el);
                     var end = n.t + n.dur;
@@ -1071,6 +1141,7 @@
                     var dur = audio.duration || (tracks[currentIndex] && tracks[currentIndex].duration) || 0;
                     updatePlayhead(cur);
                     updateProgress(cur, dur);
+                    if (typeof tickHoldAuto === 'function') tickHoldAuto();
                     rafId = requestAnimationFrame(tick);
                 }
                 rafId = requestAnimationFrame(tick);
@@ -1133,18 +1204,38 @@
 
             window.addEventListener('resize', function () { updatePlayhead(audio.currentTime || 0); });
 
-            // ===== 简易音游模式（双击音轨触发，教师不可触发） =====
+            // ===== 音游模式（🎵 按钮触发，教师不可触发；类 Phigros：长按音符 + 旋转判定环） =====
             var trackViewport = document.getElementById('trackViewport');
             var gameHud = document.getElementById('gameHud');
             var gameScoreEl = document.getElementById('gameScore');
             var gameComboEl = document.getElementById('gameCombo');
             var gameStatusEl = document.getElementById('gameStatus');
             var judgePop = document.getElementById('judgePop');
+            var judgeRing = document.getElementById('judgeRing');
             var gameMode = false;
             var gameScore = 0;
             var gameCombo = 0;
             var userLevel = null;
-            var judged = {};
+            var judged = {};      // tap notes judged
+            var holdState = {};   // idx -> {holding, startedAt, judged}
+            var activeHoldIdx = -1;
+            var pointerHolding = false;
+            var keyHolding = false;
+
+            function animOn() {
+                try { return localStorage.getItem('siteAnimations') !== 'off'; } catch (e) { return true; }
+            }
+            function applyAnimPref() {
+                var off = !animOn();
+                document.documentElement.setAttribute('data-anim', off ? 'off' : 'on');
+                // 旋转环在 CSS 里也会响应 data-anim；这里兜底
+                if (judgeRing) judgeRing.style.animationPlayState = off ? 'paused' : '';
+            }
+            applyAnimPref();
+            window.addEventListener('storage', function (e) { if (e.key === 'siteAnimations') applyAnimPref(); });
+
+            // 禁用右键菜单
+            document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
             function getToken() { try { return localStorage.getItem('token') || sessionStorage.getItem('token') || ''; } catch (e) { return ''; } }
             async function ensureLevel() {
@@ -1169,13 +1260,17 @@
                 judgePop.style.color = good ? 'var(--ok)' : 'var(--err)';
                 judgePop.classList.add('show');
                 clearTimeout(showJudge._t);
-                showJudge._t = setTimeout(function(){ judgePop.classList.remove('show'); }, 280);
+                showJudge._t = setTimeout(function(){ judgePop.classList.remove('show'); }, 320);
             }
             function resetGame() {
-                gameScore = 0; gameCombo = 0; judged = {};
+                gameScore = 0; gameCombo = 0; judged = {}; holdState = {}; activeHoldIdx = -1; pointerHolding = false; keyHolding = false;
                 gameScoreEl.textContent = '0'; gameComboEl.textContent = '0';
                 gameStatusEl.textContent = '点击 🎵 退出';
-                for (var i=0;i<noteEls.length;i++) noteEls[i].style.opacity = '';
+                trackViewport.classList.remove('holding');
+                for (var i=0;i<noteEls.length;i++) {
+                    noteEls[i].style.opacity = '';
+                    noteEls[i].classList.remove('judged','holding');
+                }
             }
             function setGameMode(on) {
                 gameMode = !!on;
@@ -1186,39 +1281,133 @@
                 rhythmBtn.style.borderColor = gameMode ? 'var(--btn-bg)' : 'var(--border)';
                 if (gameMode) {
                     resetGame();
-                    gameStatusEl.textContent = '播放中按空格/点击判定';
+                    gameStatusEl.textContent = '播放中：点击/空格判定，长条按住';
                     if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function(){}); }
                 } else {
                     gameStatusEl.textContent = '点击 🎵 退出';
-                    for (var i=0;i<noteEls.length;i++) noteEls[i].style.opacity = '';
+                    trackViewport.classList.remove('holding');
+                    for (var i=0;i<noteEls.length;i++) { noteEls[i].style.opacity = ''; noteEls[i].classList.remove('judged','holding'); }
                 }
             }
-            function judgeHit() {
-                if (!gameMode) return;
-                var t = smoothTime();
+
+            function isHoldNote(el) {
+                return el && el.dataset && el.dataset.hold === '1';
+            }
+            function noteCenter(el) {
+                var nt = parseFloat(el.dataset.t || '0');
+                var nd = parseFloat(el.dataset.dur || '0');
+                return nt + Math.min(nd, 0.35) * 0.5;
+            }
+            function findBestNote(t, holdOnly) {
                 var best = -1, bestDist = 999;
                 for (var i=0;i<noteEls.length;i++) {
                     if (judged[i]) continue;
+                    if (holdOnly && !isHoldNote(noteEls[i])) continue;
+                    if (!holdOnly && isHoldNote(noteEls[i])) continue;
                     var nt = parseFloat(noteEls[i].dataset.t || '0');
                     var nd = parseFloat(noteEls[i].dataset.dur || '0');
-                    var center = nt + Math.min(nd, 0.35) * 0.5;
-                    var dist = Math.abs(center - t);
+                    var dist = holdOnly ? Math.abs(nt - t) : Math.abs(noteCenter(noteEls[i]) - t);
+                    // 也允许点在长条身体上
+                    if (holdOnly && t >= nt - 0.2 && t <= nt + nd + 0.1) dist = Math.min(dist, Math.abs(nt - t));
                     if (dist < bestDist) { bestDist = dist; best = i; }
                 }
-                if (best >= 0 && bestDist <= 0.28) {
-                    judged[best] = true;
-                    noteEls[best].style.opacity = '0.25';
+                return { idx: best, dist: bestDist };
+            }
+
+            function commitTap(idx, dist) {
+                judged[idx] = true;
+                noteEls[idx].classList.add('judged');
+                gameCombo += 1;
+                var add = dist < 0.10 ? 120 : (dist < 0.18 ? 80 : 50);
+                add += Math.min(gameCombo, 20) * 2;
+                gameScore += add;
+                gameScoreEl.textContent = String(gameScore);
+                gameComboEl.textContent = String(gameCombo);
+                showJudge(dist < 0.10 ? 'Perfect +' + add : (dist < 0.18 ? 'Good +' + add : 'Hit +' + add), true);
+            }
+            function commitMiss() {
+                gameCombo = 0;
+                gameComboEl.textContent = '0';
+                showJudge('Miss', false);
+            }
+
+            function beginPress() {
+                if (!gameMode) return;
+                var t = smoothTime();
+                // 优先尝试长按音符起判
+                var holdCand = findBestNote(t, true);
+                if (holdCand.idx >= 0 && holdCand.dist <= 0.28) {
+                    var hs = holdState[holdCand.idx] || (holdState[holdCand.idx] = { holding: false, judged: false });
+                    if (!hs.judged) {
+                        hs.holding = true;
+                        hs.startedAt = t;
+                        activeHoldIdx = holdCand.idx;
+                        noteEls[holdCand.idx].classList.add('holding');
+                        trackViewport.classList.add('holding');
+                        showJudge('Hold', true);
+                        return;
+                    }
+                }
+                // 普通音符
+                var cand = findBestNote(t, false);
+                if (cand.idx >= 0 && cand.dist <= 0.28) {
+                    commitTap(cand.idx, cand.dist);
+                } else {
+                    // 若没有可判普通音符，但有未判长按且时间已在中后段（补救点按），按长按起判失败处理
+                    commitMiss();
+                }
+            }
+
+            function endPress() {
+                if (!gameMode) return;
+                if (activeHoldIdx < 0) { trackViewport.classList.remove('holding'); return; }
+                var idx = activeHoldIdx;
+                var hs = holdState[idx];
+                var el = noteEls[idx];
+                activeHoldIdx = -1;
+                trackViewport.classList.remove('holding');
+                if (!hs || hs.judged || !el) return;
+                hs.holding = false;
+                el.classList.remove('holding');
+                var t = smoothTime();
+                var nt = parseFloat(el.dataset.t || '0');
+                var nd = parseFloat(el.dataset.dur || '0');
+                var endT = nt + nd;
+                // 成功：释放位置接近尾部，或已经按过了大部分长度
+                var heldRatio = nd > 0 ? Math.max(0, Math.min(1, (t - nt) / nd)) : 1;
+                var nearEnd = Math.abs(endT - t) <= 0.35;
+                if (nearEnd || heldRatio >= 0.72 || t >= endT) {
+                    hs.judged = true;
+                    judged[idx] = true;
+                    el.classList.add('judged');
                     gameCombo += 1;
-                    var add = bestDist < 0.10 ? 120 : (bestDist < 0.18 ? 80 : 50);
-                    add += Math.min(gameCombo, 20) * 2;
+                    var base = nearEnd ? 140 : 100;
+                    var add = base + Math.min(gameCombo, 20) * 2 + Math.round(nd * 40);
                     gameScore += add;
                     gameScoreEl.textContent = String(gameScore);
                     gameComboEl.textContent = String(gameCombo);
-                    showJudge(bestDist < 0.10 ? 'Perfect +' + add : (bestDist < 0.18 ? 'Good +' + add : 'Hit +' + add), true);
+                    showJudge(nearEnd ? 'Perfect Hold +' + add : 'Hold +' + add, true);
                 } else {
-                    gameCombo = 0;
-                    gameComboEl.textContent = '0';
-                    showJudge('Miss', false);
+                    hs.judged = true;
+                    judged[idx] = true;
+                    el.classList.add('judged');
+                    commitMiss();
+                }
+            }
+
+            // 长按未松手但已超过尾部：自动结算成功
+            function tickHoldAuto() {
+                if (!gameMode || activeHoldIdx < 0) return;
+                var idx = activeHoldIdx;
+                var el = noteEls[idx];
+                var hs = holdState[idx];
+                if (!el || !hs || hs.judged) return;
+                var t = smoothTime();
+                var nt = parseFloat(el.dataset.t || '0');
+                var nd = parseFloat(el.dataset.dur || '0');
+                if (t >= nt + nd + 0.08) {
+                    // 视为完整按住
+                    endPress();
                 }
             }
 
@@ -1233,22 +1422,109 @@
                 }
                 setGameMode(!gameMode);
             });
-            trackViewport.addEventListener('click', function (e) {
-                if (gameMode) { e.preventDefault(); judgeHit(); }
+
+            trackViewport.addEventListener('pointerdown', function (e) {
+                if (!gameMode) return;
+                if (e.button !== 0) return;
+                e.preventDefault();
+                pointerHolding = true;
+                try { trackViewport.setPointerCapture(e.pointerId); } catch (err) {}
+                beginPress();
             });
+            trackViewport.addEventListener('pointerup', function (e) {
+                if (!gameMode) return;
+                if (!pointerHolding) return;
+                pointerHolding = false;
+                e.preventDefault();
+                endPress();
+            });
+            trackViewport.addEventListener('pointercancel', function () {
+                if (!gameMode) return;
+                pointerHolding = false;
+                endPress();
+            });
+            trackViewport.addEventListener('pointerleave', function () {
+                if (!gameMode) return;
+                if (pointerHolding) { pointerHolding = false; endPress(); }
+            });
+
             document.addEventListener('keydown', function (e) {
                 if (!gameMode) return;
+                var tag = (e.target && e.target.tagName || '').toLowerCase();
+                if (tag === 'input' || tag === 'textarea' || tag === 'button') return;
                 if (e.code === 'Space' || e.code === 'Enter') {
-                    var tag = (e.target && e.target.tagName || '').toLowerCase();
-                    if (tag === 'input' || tag === 'textarea' || tag === 'button') return;
                     e.preventDefault();
-                    judgeHit();
+                    if (e.repeat) return;
+                    if (keyHolding) return;
+                    keyHolding = true;
+                    beginPress();
                 }
-                if (e.code === 'Escape') setGameMode(false);
+                if (e.code === 'Escape') { keyHolding = false; pointerHolding = false; setGameMode(false); }
+            });
+            document.addEventListener('keyup', function (e) {
+                if (!gameMode) return;
+                if (e.code === 'Space' || e.code === 'Enter') {
+                    e.preventDefault();
+                    if (!keyHolding) return;
+                    keyHolding = false;
+                    endPress();
+                }
             });
 
             buildAxis();
             loadTrack(0);
+        })();
+    </script>
+<script>
+        /* ========== 返回按钮扩散动画 ========== */
+        (function () {
+            var navButtons = document.querySelectorAll('.back-home[href]');
+            if (!navButtons.length) return;
+            function animOff() {
+                try { return localStorage.getItem('siteAnimations') === 'off'; } catch (e) { return false; }
+            }
+            function expandTo(btn, targetUrl) {
+                if (animOff()) { window.location.href = targetUrl; return; }
+                if (document.getElementById('navExpandRing')) return;
+                var rect = btn.getBoundingClientRect();
+                var cx = rect.left + rect.width / 2;
+                var cy = rect.top + rect.height / 2;
+                var maxR = Math.max(
+                    Math.hypot(cx, cy),
+                    Math.hypot(window.innerWidth - cx, cy),
+                    Math.hypot(cx, window.innerHeight - cy),
+                    Math.hypot(window.innerWidth - cx, window.innerHeight - cy)
+                ) + 48;
+                var ring = document.createElement('div');
+                ring.id = 'navExpandRing';
+                ring.className = 'nav-expand-ring';
+                ring.style.left = (cx - rect.width / 2) + 'px';
+                ring.style.top = (cy - rect.height / 2) + 'px';
+                ring.style.width = rect.width + 'px';
+                ring.style.height = rect.height + 'px';
+                ring.style.borderRadius = '999px';
+                document.body.appendChild(ring);
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        ring.style.transition = 'left 0.85s cubic-bezier(0.4, 0, 0.2, 1), top 0.85s cubic-bezier(0.4, 0, 0.2, 1), width 0.85s cubic-bezier(0.4, 0, 0.2, 1), height 0.85s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.85s ease';
+                        ring.style.left = (cx - maxR) + 'px';
+                        ring.style.top = (cy - maxR) + 'px';
+                        ring.style.width = (maxR * 2) + 'px';
+                        ring.style.height = (maxR * 2) + 'px';
+                        ring.style.borderRadius = '50%';
+                    });
+                });
+                setTimeout(function () { window.location.href = targetUrl; }, 880);
+            }
+            navButtons.forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    var href = btn.getAttribute('href') || btn.href;
+                    if (!href || href === '#') return;
+                    e.preventDefault();
+                    expandTo(btn, btn.href);
+                });
+            });
         })();
     </script>
 </body>

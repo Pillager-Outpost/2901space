@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function(){
+            try {
+                var a = localStorage.getItem('siteAnimations');
+                if (a === 'off') document.documentElement.setAttribute('data-anim','off');
+            } catch(e) {}
+        })();
+    </script>
 <title>关于 · 2901 Space</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ℹ️</text></svg>">
 <style>
@@ -297,6 +305,15 @@
         .section-card { scroll-margin-top: 72px; }
         #backToTop { right: 16px; bottom: 16px; width: 44px; height: 44px; }
     }
+
+    /* ========== 全局动画开关 ========== */
+    html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] *::after {
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
 </style>
 </head>
 <body>
@@ -382,7 +399,11 @@
                 </div>
                 <ul class="change-list">
                     <li>新增音乐厅页面 music.html（UI 仿 notice/survey 风格），支持播放/暂停、上一首/下一首与音轨可视化</li>
-                    <li>音乐厅收录《星空》（作曲：史炎鑫，star.mp3），音轨覆盖整首歌曲并平滑滚动；双击音轨可进入简易音游模式（教师端不可触发）</li>
+                    <li>音乐厅收录《星空》（作曲：史炎鑫，star.mp3），音轨覆盖整首歌曲并平滑滚动；点击 🎵 按钮可进入音游模式（教师端不可触发）</li>
+                    <li>音游模式升级为类 Phigros 玩法：支持点击/空格判定、长按音符（按住到尾）、旋转判定环视觉反馈</li>
+                    <li>音乐厅页面禁用右键菜单</li>
+                    <li>新增全局“页面动画”开关（首页设置中可关闭/开启，记忆偏好）；关闭后页面动画/过渡效果停用</li>
+                    <li>左上角“返回主页/返回主站”按钮增加扩散过渡动画（遵循动画开关）</li>
                     <li>首页（home.html）右下角新增 3D 唱片机音符盒入口，点击进入音乐厅</li>
                     <li>安全更新：Supabase 接口改为服务端 token 鉴权与角色校验，密码改为哈希存储（兼容旧密码自动迁移），修复越权/提权/信息泄露/验证码绕过等问题</li>
                     <li>权限调整：教师端不显示扫雷按钮</li>
@@ -419,7 +440,11 @@
             var navButtons = document.querySelectorAll('.topbar-btn[href]');
             if (!navButtons.length) return;
 
+            function animOff() {
+                try { return localStorage.getItem('siteAnimations') === 'off'; } catch (e) { return false; }
+            }
             function expandTo(btn, targetUrl) {
+                if (animOff()) { window.location.href = targetUrl; return; }
                 if (document.getElementById('navExpandRing')) return;
 
                 var rect = btn.getBoundingClientRect();

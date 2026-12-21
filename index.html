@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function(){
+            try {
+                var a = localStorage.getItem('siteAnimations');
+                if (a === 'off') document.documentElement.setAttribute('data-anim','off');
+            } catch(e) {}
+        })();
+    </script>
 <title>2901 Space</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>">
 <style>
@@ -599,6 +607,15 @@
         .sub-link { width: 100%; justify-content: center; }
         #backToTop { right: 16px; bottom: 16px; width: 44px; height: 44px; }
     }
+
+    /* ========== 全局动画开关 ========== */
+    html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] *::after {
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
 </style>
 </head>
 <body>
@@ -755,7 +772,11 @@
             var navButtons = document.querySelectorAll('.topbar-btn[href]');
             if (!navButtons.length) return;
 
+            function animOff() {
+                try { return localStorage.getItem('siteAnimations') === 'off'; } catch (e) { return false; }
+            }
             function expandTo(btn, targetUrl) {
+                if (animOff()) { window.location.href = targetUrl; return; }
                 if (document.getElementById('navExpandRing')) return;
 
                 var rect = btn.getBoundingClientRect();

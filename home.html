@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function(){
+            try {
+                var a = localStorage.getItem('siteAnimations');
+                if (a === 'off') document.documentElement.setAttribute('data-anim','off');
+            } catch(e) {}
+        })();
+    </script>
 <title>首页 · 2901 Space</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>">
 <style>
@@ -176,6 +184,17 @@
         color: var(--accent);
         border-color: var(--accent);
         transform: translateY(-1px);
+    }
+
+    /* 点击返回主站：边框扩散到屏幕外侧后跳转（与 index/about 一致） */
+    .nav-expand-ring {
+        position: fixed;
+        z-index: 4000;
+        pointer-events: none;
+        border: 2px solid var(--accent);
+        background: linear-gradient(160deg, var(--bg1), var(--bg2));
+        box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.12), 0 0 24px rgba(14, 165, 233, 0.28);
+        opacity: 1;
     }
 
     .container {
@@ -838,6 +857,15 @@
         .main-card { padding: 18px; }
         #prankBtn { right: 14px; bottom: 14px; padding: 8px 14px; font-size: 0.85em; }
     }
+
+    /* ========== 全局动画开关 ========== */
+    html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] *::after {
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
 </style>
 </head>
 <body>
@@ -888,6 +916,10 @@
             <div class="setting-row" style="margin-top: 12px;">
                 <span class="setting-label">修改账号信息</span>
                 <button class="btn outline" style="width:auto;margin:0;padding:6px 12px;" id="changeInfoBtn">修改</button>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">页面动画</span>
+                <button class="btn outline" style="width:auto;margin:0;padding:6px 12px;" id="animToggleBtn">已开启</button>
             </div>
             <div class="setting-row">
                 <span class="setting-label">退出登录</span>
@@ -1128,10 +1160,43 @@
         var settingsBtn = document.getElementById('settingsBtn');
         var closeSettingsBtn = document.getElementById('closeSettingsBtn');
 
-        settingsBtn.addEventListener('click', () => settingsModal.classList.add('show'));
+        settingsBtn.addEventListener('click', () => {
+            syncAnimToggleBtn();
+            settingsModal.classList.add('show');
+        });
         closeSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('show'));
         settingsModal.addEventListener('click', (e) => {
             if (e.target === settingsModal) settingsModal.classList.remove('show');
+        });
+
+        // ========== 动画开关 ==========
+        var animToggleBtn = document.getElementById('animToggleBtn');
+        function animEnabled() {
+            try { return localStorage.getItem('siteAnimations') !== 'off'; } catch (e) { return true; }
+        }
+        function applyAnimPref() {
+            var off = !animEnabled();
+            document.documentElement.setAttribute('data-anim', off ? 'off' : 'on');
+        }
+        function syncAnimToggleBtn() {
+            if (!animToggleBtn) return;
+            var on = animEnabled();
+            animToggleBtn.textContent = on ? '已开启' : '已关闭';
+            animToggleBtn.style.background = on ? 'var(--btn-bg)' : 'var(--input-bg)';
+            animToggleBtn.style.color = on ? 'var(--btn-text)' : 'var(--text)';
+            animToggleBtn.style.borderColor = on ? 'var(--btn-bg)' : 'var(--border)';
+        }
+        applyAnimPref();
+        syncAnimToggleBtn();
+        if (animToggleBtn) {
+            animToggleBtn.addEventListener('click', function () {
+                try { localStorage.setItem('siteAnimations', animEnabled() ? 'off' : 'on'); } catch (e) {}
+                applyAnimPref();
+                syncAnimToggleBtn();
+            });
+        }
+        window.addEventListener('storage', function (e) {
+            if (e.key === 'siteAnimations') { applyAnimPref(); syncAnimToggleBtn(); }
         });
 
         // ========== 修改账号信息 ==========
@@ -2038,6 +2103,58 @@
                 };
             });
         });
+    </script>
+<script>
+        /* ========== 返回按钮扩散动画 ========== */
+        (function () {
+            var navButtons = document.querySelectorAll('.back-main[href]');
+            if (!navButtons.length) return;
+            function animOff() {
+                try { return localStorage.getItem('siteAnimations') === 'off'; } catch (e) { return false; }
+            }
+            function expandTo(btn, targetUrl) {
+                if (animOff()) { window.location.href = targetUrl; return; }
+                if (document.getElementById('navExpandRing')) return;
+                var rect = btn.getBoundingClientRect();
+                var cx = rect.left + rect.width / 2;
+                var cy = rect.top + rect.height / 2;
+                var maxR = Math.max(
+                    Math.hypot(cx, cy),
+                    Math.hypot(window.innerWidth - cx, cy),
+                    Math.hypot(cx, window.innerHeight - cy),
+                    Math.hypot(window.innerWidth - cx, window.innerHeight - cy)
+                ) + 48;
+                var ring = document.createElement('div');
+                ring.id = 'navExpandRing';
+                ring.className = 'nav-expand-ring';
+                ring.style.left = (cx - rect.width / 2) + 'px';
+                ring.style.top = (cy - rect.height / 2) + 'px';
+                ring.style.width = rect.width + 'px';
+                ring.style.height = rect.height + 'px';
+                ring.style.borderRadius = '999px';
+                document.body.appendChild(ring);
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        ring.style.transition = 'left 0.85s cubic-bezier(0.4, 0, 0.2, 1), top 0.85s cubic-bezier(0.4, 0, 0.2, 1), width 0.85s cubic-bezier(0.4, 0, 0.2, 1), height 0.85s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.85s ease';
+                        ring.style.left = (cx - maxR) + 'px';
+                        ring.style.top = (cy - maxR) + 'px';
+                        ring.style.width = (maxR * 2) + 'px';
+                        ring.style.height = (maxR * 2) + 'px';
+                        ring.style.borderRadius = '50%';
+                    });
+                });
+                setTimeout(function () { window.location.href = targetUrl; }, 880);
+            }
+            navButtons.forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    var href = btn.getAttribute('href') || btn.href;
+                    if (!href || href === '#') return;
+                    e.preventDefault();
+                    expandTo(btn, btn.href);
+                });
+            });
+        })();
     </script>
 </body>
 </html>
