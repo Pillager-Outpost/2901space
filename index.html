@@ -617,6 +617,7 @@
         scroll-behavior: auto !important;
     }
 </style>
+    <script src="teacher-privacy.js"></script>
 </head>
 <body>
 
@@ -755,11 +756,36 @@
                 return m ? { login: m[1], real: m[2] } : { login: s || '', real: '' };
             }
 
-            var cur = parseComposite(username);
-            var real = cur.real || displayName || '';
-            nameEl.textContent = cur.login
-                ? cur.login + '（' + real + '）'
-                : (real || username);
+            function refreshName() {
+                // 教师端在任何界面不显示用户名/真实姓名
+                var cachedLevel = '';
+                try { cachedLevel = localStorage.getItem('userLevelCache') || ''; } catch (e) {}
+                if (cachedLevel === 'teacher' || (window.__teacherPrivacy && window.__teacherPrivacy.isTeacher())) {
+                    nameEl.textContent = '用户主页';
+                    return;
+                }
+                var cur = parseComposite(username);
+                var real = cur.real || displayName || '';
+                nameEl.textContent = cur.login
+                    ? cur.login + '（' + real + '）'
+                    : (real || username);
+            }
+            refreshName();
+
+            // 服务端二次确认身份：教师端隐藏用户名
+            fetch('https://htufjnhmowvfocwukrft.supabase.co/functions/v1/get_user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'apikey': 'sb_publishable_X5i03Y12PA5L71QARR9TIw_6FOlJpVr', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({})
+            }).then(function(r){ return r.json(); }).then(function(d){
+                if (d && d.ok && d.level) {
+                    try { localStorage.setItem('userLevelCache', d.level); } catch (e) {}
+                    if (d.level === 'teacher') {
+                        nameEl.textContent = '用户主页';
+                        if (window.__teacherPrivacy) window.__teacherPrivacy.apply(true);
+                    }
+                }
+            }).catch(function(){});
 
             badge.style.display = 'inline-flex';
             badge.href = 'https://pillager-outpost.github.io/2901space/home.html';
