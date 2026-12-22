@@ -304,6 +304,7 @@
         scroll-behavior: auto !important;
     }
 </style>
+    <script src="teacher-privacy.js"></script>
 </head>
 <body>
 
@@ -436,12 +437,68 @@
         var loginBtn = document.getElementById('loginBtn');
         var msg = document.getElementById('msg');
 
+        var FAIL_LIMIT = 5;
+        var LOCK_MS = 10 * 60 * 1000;
+        var FAIL_KEY = 'login_fail_state';
+
         function showMsg(text, type) {
             msg.textContent = text;
             msg.className = 'msg ' + (type || '');
         }
+        function readFailState() {
+            try {
+                var raw = localStorage.getItem(FAIL_KEY);
+                var st = raw ? JSON.parse(raw) : {};
+                return {
+                    count: Number(st.count || 0),
+                    lockedUntil: Number(st.lockedUntil || 0)
+                };
+            } catch (e) { return { count: 0, lockedUntil: 0 }; }
+        }
+        function writeFailState(st) {
+            try { localStorage.setItem(FAIL_KEY, JSON.stringify(st || { count: 0, lockedUntil: 0 })); } catch (e) {}
+        }
+        function clearFailState() {
+            try { localStorage.removeItem(FAIL_KEY); } catch (e) {}
+        }
+        function formatRemain(ms) {
+            var sec = Math.max(0, Math.ceil(ms / 1000));
+            var m = Math.floor(sec / 60);
+            var s = sec % 60;
+            return m + '分' + (s < 10 ? '0' : '') + s + '秒';
+        }
+        var lockTimer = null;
+        function refreshLockState() {
+            var st = readFailState();
+            var now = Date.now();
+            if (st.lockedUntil && now < st.lockedUntil) {
+                loginBtn.disabled = true;
+                showMsg('密码错误次数过多，已锁定 10 分钟。请在 ' + formatRemain(st.lockedUntil - now) + ' 后重试。', 'error');
+                return true;
+            }
+            if (st.lockedUntil && now >= st.lockedUntil) {
+                clearFailState();
+            }
+            return false;
+        }
+        function startLockCountdown() {
+            if (lockTimer) clearInterval(lockTimer);
+            lockTimer = setInterval(function () {
+                var st = readFailState();
+                if (!st.lockedUntil || Date.now() >= st.lockedUntil) {
+                    clearInterval(lockTimer); lockTimer = null;
+                    clearFailState();
+                    loginBtn.disabled = false;
+                    showMsg('锁定已解除，可以重新登录。', 'ok');
+                    return;
+                }
+                refreshLockState();
+            }, 1000);
+        }
+        if (refreshLockState()) startLockCountdown();
 
         loginBtn.addEventListener('click', async function () {
+            if (refreshLockState()) { startLockCountdown(); return; }
             var username = usernameEl.value.trim();
             var realname = realnameEl.value.trim();
             var password = passwordEl.value;
@@ -472,22 +529,58 @@
                 var data = await res.json().catch(function () { return {}; });
 
                 if (res.ok && data.ok) {
+                    clearFailState();
+                    if (lockTimer) { clearInterval(lockTimer); lockTimer = null; }
                     safeSet('token', data.token);
                     safeSet('username', data.username || combined);
                     safeSet('displayName', realname);
+                    // 从签名 token 读取角色并缓存，供全站页面立即识别教师端
+                    try {
+                        var tb = String(data.token || '').split('.')[0];
+                        if (tb) {
+                            var pad = tb.length % 4 === 2 ? '==' : tb.length % 4 === 3 ? '=' : '';
+                            var bin = atob(tb.replace(/-/g, '+').replace(/_/g, '/') + pad);
+                            var payload = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, function (c) { return c.charCodeAt(0); })));
+                            if (payload.level) localStorage.setItem('userLevelCache', payload.level);
+                        }
+                    } catch (e) {}
 
                     showMsg('登录成功！正在跳转...', 'ok');
                     setTimeout(function () {
                         window.location.href = HOME_URL;
                     }, 1200);
                 } else {
-                    showMsg(data.msg || ('登录失败（' + res.status + '）'), 'error');
+                    var isAuthFail = (res.status === 401 || res.status === 403);
+                    if (isAuthFail) {
+                        var st = readFailState();
+                        var now = Date.now();
+                        if (st.lockedUntil && now < st.lockedUntil) {
+                            refreshLockState();
+                            startLockCountdown();
+                        } else {
+                            st.count = (Number(st.count || 0) + 1);
+                            if (st.count >= FAIL_LIMIT) {
+                                st.lockedUntil = now + LOCK_MS;
+                                st.count = 0;
+                                writeFailState(st);
+                                refreshLockState();
+                                startLockCountdown();
+                            } else {
+                                st.lockedUntil = 0;
+                                writeFailState(st);
+                                var left = FAIL_LIMIT - st.count;
+                                showMsg((data.msg || '登录失败') + '（密码错误次数过多将锁定 10 分钟，还可尝试 ' + left + ' 次）', 'error');
+                            }
+                        }
+                    } else {
+                        showMsg(data.msg || ('登录失败（' + res.status + '）'), 'error');
+                    }
                 }
             } catch (e) {
                 console.error(e);
                 showMsg('网络错误，请稍后重试', 'error');
             } finally {
-                loginBtn.disabled = false;
+                if (!refreshLockState()) loginBtn.disabled = false;
             }
         });
     </script>
