@@ -472,6 +472,7 @@
 
     /* ========== 新闻弹窗 ========== */
     #newsModal { z-index: 1100; }
+    #weakPwdModal { z-index: 1200; }
 
     .news-box {
         max-width: 460px; max-height: 82vh;
@@ -867,6 +868,7 @@
         scroll-behavior: auto !important;
     }
 </style>
+    <script src="teacher-privacy.js"></script>
 </head>
 <body>
 
@@ -968,6 +970,42 @@
         </div>
     </div>
 
+    <!-- 弱密码提示弹窗（登录后无条件提示，点击「下次不再提示」后记住） -->
+    <div class="modal-overlay" id="weakPwdModal">
+        <div class="modal-box" style="max-width: 760px;">
+            <h2 class="modal-title" style="margin-bottom:12px;">安全提示</h2>
+            <p style="font-size:1em;color:var(--text);line-height:1.75;margin-bottom:14px;font-weight:bold;">您的密码过短，建议更换一个更长的。</p>
+            <div style="font-size:0.92em;line-height:1.65;color:var(--text-muted);margin-bottom:10px;">单 GPU 暴力破解速度按 5×10⁵/s 估算：</div>
+            <div style="overflow-x:auto;margin-bottom:18px;">
+                <table style="width:100%;border-collapse:collapse;font-size:0.9em;color:var(--text);">
+                    <thead>
+                        <tr style="background:var(--bg-hover);">
+                            <th style="padding:8px 10px;border:1px solid var(--border);text-align:left;">口令类型</th>
+                            <th style="padding:8px 10px;border:1px solid var(--border);text-align:left;">搜索空间</th>
+                            <th style="padding:8px 10px;border:1px solid var(--border);text-align:left;">单 GPU（5×10⁵/s）</th>
+                            <th style="padding:8px 10px;border:1px solid var(--border);text-align:left;">说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+<tr><td style="padding:7px 10px;border:1px solid var(--border);">6 位纯数字</td><td style="padding:7px 10px;border:1px solid var(--border);">10⁶</td><td style="padding:7px 10px;border:1px solid var(--border);">~2 秒</td><td style="padding:7px 10px;border:1px solid var(--border);">秒破</td></tr>
+                        <tr><td style="padding:7px 10px;border:1px solid var(--border);">8 位纯数字</td><td style="padding:7px 10px;border:1px solid var(--border);">10⁸</td><td style="padding:7px 10px;border:1px solid var(--border);">~3 分钟</td><td style="padding:7px 10px;border:1px solid var(--border);">轻松</td></tr>
+                        <tr><td style="padding:7px 10px;border:1px solid var(--border);">6 位小写</td><td style="padding:7px 10px;border:1px solid var(--border);">26⁶ ≈ 3×10⁸</td><td style="padding:7px 10px;border:1px solid var(--border);">~10 分钟</td><td style="padding:7px 10px;border:1px solid var(--border);">轻松</td></tr>
+                        <tr><td style="padding:7px 10px;border:1px solid var(--border);">8 位小写</td><td style="padding:7px 10px;border:1px solid var(--border);">26⁸ ≈ 2×10¹¹</td><td style="padding:7px 10px;border:1px solid var(--border);">~5 天</td><td style="padding:7px 10px;border:1px solid var(--border);">可行</td></tr>
+                        <tr><td style="padding:7px 10px;border:1px solid var(--border);">8 位混合(62)</td><td style="padding:7px 10px;border:1px solid var(--border);">62⁸ ≈ 2×10¹⁴</td><td style="padding:7px 10px;border:1px solid var(--border);">~13 年</td><td style="padding:7px 10px;border:1px solid var(--border);">单卡不现实，多卡/集群可考虑</td></tr>
+                        <tr><td style="padding:7px 10px;border:1px solid var(--border);">10 位混合</td><td style="padding:7px 10px;border:1px solid var(--border);">62¹⁰ ≈ 8×10¹⁷</td><td style="padding:7px 10px;border:1px solid var(--border);">~5 万年</td><td style="padding:7px 10px;border:1px solid var(--border);">不可行</td></tr>
+                        <tr><td style="padding:7px 10px;border:1px solid var(--border);">12 位混合</td><td style="padding:7px 10px;border:1px solid var(--border);">62¹² ≈ 3×10²¹</td><td style="padding:7px 10px;border:1px solid var(--border);">~2 亿年</td><td style="padding:7px 10px;border:1px solid var(--border);">完全不可行</td></tr>
+                        <tr><td style="padding:7px 10px;border:1px solid var(--border);">16 位混合</td><td style="padding:7px 10px;border:1px solid var(--border);">62¹⁶ ≈ 5×10²⁸</td><td style="padding:7px 10px;border:1px solid var(--border);">宇宙年龄级别</td><td style="padding:7px 10px;border:1px solid var(--border);">不可能</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                <button class="btn outline" id="weakPwdDismissBtn" style="width:auto;margin:0;">下次不再提示</button>
+                <button class="btn" id="weakPwdGoBtn" style="width:auto;margin:0;">去修改密码</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 新闻弹窗 -->
     <div class="modal-overlay" id="newsModal">
         <div class="modal-box news-box">
@@ -1003,6 +1041,7 @@
         var token = safeGet('token');
         var displayName = safeGet('displayName');
         var currentUsername = safeGet('username');
+        var currentLevel = 'guest';
 
         if (!token || !displayName || !currentUsername) {
             window.location.href = 'https://pillager-outpost.github.io/2901space/login.html';
@@ -1143,13 +1182,29 @@
 
                 var data = await res.json();
                 if (data.ok && data.level) {
+                    currentLevel = data.level;
+                    try { localStorage.setItem('userLevelCache', data.level); } catch (e) {}
                     renderMenus(data.level);
+                    if (data.level === 'teacher') {
+                        var mb = document.getElementById('musicBox');
+                        if (mb) mb.style.display = 'none';
+                        // 教师端不显示用户名/真实姓名
+                        var dn = document.getElementById('displayName');
+                        if (dn) dn.textContent = '教师';
+                    } else {
+                        var dn2 = document.getElementById('displayName');
+                        if (dn2) dn2.textContent = displayName;
+                    }
                 } else {
                     renderMenus('guest');
+                    var dn3 = document.getElementById('displayName');
+                    if (dn3) dn3.textContent = displayName;
                 }
             } catch (e) {
                 console.error(e);
                 renderMenus('guest');
+                var dn4 = document.getElementById('displayName');
+                if (dn4) dn4.textContent = displayName;
             }
         }
 
@@ -1211,6 +1266,33 @@
             safeRemove('displayName');
             window.location.href = 'https://pillager-outpost.github.io/2901space/';
         });
+
+        // ========== 弱密码提示（登录后无条件提示，点击「下次不再提示」关闭并记住） ==========
+        var WEAK_PWD_DISMISS_KEY = 'weakPwdDismissed';
+        function showWeakPwdModal() {
+            var weakPwdModal = document.getElementById('weakPwdModal');
+            if (!weakPwdModal) return;
+            try { if (localStorage.getItem(WEAK_PWD_DISMISS_KEY) === '1') return; } catch (e) {}
+            weakPwdModal.classList.add('show');
+        }
+        (function () {
+            var weakPwdModal = document.getElementById('weakPwdModal');
+            var dismissBtn = document.getElementById('weakPwdDismissBtn');
+            var go = document.getElementById('weakPwdGoBtn');
+            if (!weakPwdModal) return;
+            function closeWeak() { weakPwdModal.classList.remove('show'); }
+            if (dismissBtn) dismissBtn.addEventListener('click', function () {
+                try { localStorage.setItem(WEAK_PWD_DISMISS_KEY, '1'); } catch (e) {}
+                closeWeak();
+            });
+            if (go) go.addEventListener('click', function () {
+                closeWeak();
+                window.location.href = 'https://pillager-outpost.github.io/2901space/change_info.html';
+            });
+            weakPwdModal.addEventListener('click', function (e) { if (e.target === weakPwdModal) closeWeak(); });
+            // 无条件提示（登录后），仅受「下次不再提示」控制
+            showWeakPwdModal();
+        })();
 
         // ========== 新闻弹窗 ==========
         var newsModal = document.getElementById('newsModal');
