@@ -352,6 +352,7 @@
         opacity: 1;
     }
 </style>
+    <script src="teacher-privacy.js"></script>
 </head>
 <body>
 
@@ -459,6 +460,8 @@
         }
         // 展示用：登录用户名（真实姓名）
         function displayNameOf(username) {
+            // 教师端在任何界面不显示用户名/真实姓名
+            if (viewerLevel === 'teacher' || (window.__teacherPrivacy && window.__teacherPrivacy.isTeacher())) return '（已隐藏）';
             var c = parseComposite(username);
             if (c.login && c.real) return c.login + '（' + c.real + '）';
             return c.login || username || '未知用户';
@@ -469,6 +472,7 @@
         var currentUsername = safeGet('username'); // 拼接后的完整主键
         var canPublish = !!(token && currentUsername);
         var isAdmin = false; // 由服务端 get_user 校验后赋值
+        var viewerLevel = (function(){ try { return localStorage.getItem('userLevelCache') || 'guest'; } catch(e){ return 'guest'; } })();
 
         var publishForm = document.getElementById('publishForm');
         if (!canPublish) {
@@ -510,9 +514,11 @@
                     body: JSON.stringify({})
                 });
                 var data = await res.json();
-                isAdmin = !!(res.ok && data.ok && data.level === 'admin');
+                viewerLevel = (res.ok && data.ok && data.level) ? data.level : 'guest';
+                isAdmin = viewerLevel === 'admin';
             } catch (e) {
                 isAdmin = false;
+                viewerLevel = 'guest';
             }
             return isAdmin;
         }
