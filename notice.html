@@ -381,6 +381,7 @@
 
         <div class="card" id="publishCard">
             <h2 class="section-title">✍️ 发布通知</h2>
+            <p id="publishRuleHint" style="font-size:0.9em;color:var(--text-muted);margin:-4px 0 14px 0;">每人只能发送 1 条通知；如需删除请联系管理员。</p>
             <form class="publish-form" id="publishForm" autocomplete="off">
                 <textarea id="noticeText" maxlength="1000" placeholder="在这里输入通知内容（纯文本），最多 1000 字…"></textarea>
 
@@ -518,6 +519,7 @@
 
         /* ========== 读取通知（时间新到旧） ========== */
         var noticeList = document.getElementById('noticeList');
+        var loadedNotices = [];
 
         function el(tag, cls, text) {
             var n = document.createElement(tag);
@@ -527,12 +529,35 @@
         }
 
         function formatTime(s) {
+            if (s === null || s === undefined || s === '') return '时间未知';
             var d = new Date(s);
-            if (isNaN(d.getTime())) return s || '';
+            if (isNaN(d.getTime())) return String(s);
+            // 兼容历史空时间被解析成 1970 的情况
+            if (d.getFullYear() <= 1971) return '时间未知';
             return d.toLocaleString('zh-CN', {
                 year: 'numeric', month: '2-digit', day: '2-digit',
                 hour: '2-digit', minute: '2-digit', hour12: false
             });
+        }
+
+        function hasOwnNotice() {
+            if (!currentUsername) return false;
+            return loadedNotices.some(function (r) { return r && r.username === currentUsername; });
+        }
+
+        function syncPublishAvailability() {
+            var hint = document.getElementById('publishRuleHint');
+            if (!canPublish) {
+                if (hint) hint.textContent = '每人只能发送 1 条通知；如需删除请联系管理员。';
+                return;
+            }
+            var owned = hasOwnNotice();
+            publishForm.style.display = owned ? 'none' : '';
+            if (hint) {
+                hint.textContent = owned
+                    ? '你已发布过 1 条通知，每人只能发送 1 条；如需删除请联系管理员。'
+                    : '每人只能发送 1 条通知；如需删除请联系管理员。';
+            }
         }
 
         async function loadNotices() {
@@ -550,14 +575,16 @@
                 );
                 if (!res.ok) throw new Error('读取失败：' + (await res.text()));
                 var rows = await res.json();
+                loadedNotices = Array.isArray(rows) ? rows : [];
+                syncPublishAvailability();
 
                 noticeList.innerHTML = '';
-                if (!rows.length) {
+                if (!loadedNotices.length) {
                     noticeList.appendChild(el('div', 'empty', '还没有通知，快来发布第一条吧～'));
                     return;
                 }
 
-                rows.forEach(function (r) {
+                loadedNotices.forEach(function (r) {
                     var item = el('div', 'notice-item');
 
                     var head = el('div', 'notice-head');
@@ -585,6 +612,7 @@
             } catch (err) {
                 noticeList.innerHTML = '';
                 noticeList.appendChild(el('div', 'empty', '❌ 加载失败：' + err.message));
+                syncPublishAvailability();
             }
         }
 
@@ -835,9 +863,16 @@
                     ? buildComposite(c.login, c.real)
                     : currentUsername;
 
+                if (hasOwnNotice()) {
+                    setMsg('每人只能发送 1 条通知；如需删除请联系管理员。', 'err');
+                    syncPublishAvailability();
+                    return;
+                }
+
                 var payload = {
                     username: composed,   // 用户名_0真实姓名0_
-                    text: text            // time 交给数据库 default now()
+                    text: text,
+                    time: new Date().toISOString() // 兼容数据库 time 无默认值的情况
                 };
 
                 submitBtn.disabled = true;
