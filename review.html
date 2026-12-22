@@ -197,6 +197,7 @@
         scroll-behavior: auto !important;
     }
 </style>
+    <script src="teacher-privacy.js"></script>
 </head>
 <body>
 
@@ -260,8 +261,14 @@
         var AUTH_TOKEN = token || '';
         var tableBody = document.getElementById('tableBody');
 
+        function denyTeacher() {
+            tableBody.innerHTML = '<tr><td colspan="4" class="loading">教师端无权查看用户列表</td></tr>';
+        }
+        if (window.__teacherPrivacy) window.__teacherPrivacy.onChange(function (t) { if (t) denyTeacher(); });
         if (!currentUsername || !token) {
             window.location.href = 'https://pillager-outpost.github.io/2901space/login.html';
+        } else if (window.__teacherPrivacy && window.__teacherPrivacy.isTeacher()) {
+            denyTeacher();
         } else {
             initReview();
         }
