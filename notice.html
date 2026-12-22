@@ -544,7 +544,7 @@
                     {
                         headers: {
                             'apikey': ANON_KEY,
-                            'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY)
+                            'Authorization': 'Bearer ' + ANON_KEY
                         }
                     }
                 );
@@ -632,7 +632,7 @@
                         'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY)
                     },
                     body: JSON.stringify({
-                        username: currentUsername,    // 当前登录者，服务端据此校验 admin
+                        username: currentUsername,    // 当前登录者（服务端以 Authorization Bearer token 校验 admin）
                         targetUsername: row.username  // 被删通知的主键（通知表 username）
                     })
                 });
@@ -848,7 +848,7 @@
                         method: 'POST',
                         headers: {
                             'apikey': ANON_KEY,
-                            'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY),
+                            'Authorization': 'Bearer ' + ANON_KEY,
                             'Content-Type': 'application/json',
                             'Prefer': 'return=minimal'
                         },

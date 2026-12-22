@@ -331,7 +331,6 @@
                     </div>
                     <div class="playhead" aria-hidden="true"></div>
                     <div class="hit-line" id="hitLine" aria-hidden="true"></div>
-                    <div class="judge-ring" id="judgeRing" aria-hidden="true"><span class="ring-dot"></span></div>
                     <div class="judge-pop" id="judgePop"></div>
                 </div>
                 <div class="game-hud" id="gameHud">
@@ -348,7 +347,7 @@
     </div>
 
     <style>
-        /* ===== 音游模式（🎵 按钮触发，类 Phigros） ===== */
+        /* ===== 音游模式（🎵 按钮触发，含长按音符） ===== */
         .track-viewport.game-mode { outline: 2px solid var(--accent); box-shadow: 0 0 0 4px rgba(14,165,233,0.10); cursor: pointer; user-select:none; }
         .game-hud { display:none; margin-top:10px; font-size:0.85em; color:var(--text-muted); align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
         .game-hud.show { display:flex; }
@@ -357,33 +356,6 @@
         .hit-line::after { content:'HIT'; position:absolute; top:6px; left:6px; font-size:10px; color:#f59e0b; font-family:Consolas,monospace; }
         .track-viewport.game-mode .hit-line { display:block; }
         .track-viewport.game-mode .playhead { background: rgba(14,165,233,0.35); }
-        /* 旋转判定环（Phigros 风格） */
-        .judge-ring {
-            display:none; position:absolute; left:50%; top:50%; width:74px; height:74px;
-            margin-left:-37px; margin-top:-37px; border-radius:50%;
-            border:2px solid rgba(245,158,11,0.75); z-index:6; pointer-events:none;
-            box-shadow: 0 0 0 2px rgba(245,158,11,0.10), 0 0 18px rgba(245,158,11,0.18);
-            transform: rotate(0deg);
-        }
-        .judge-ring::before, .judge-ring::after {
-            content:''; position:absolute; left:50%; top:50%; background:#f59e0b; border-radius:2px; opacity:0.9;
-        }
-        .judge-ring::before { width:92px; height:2px; margin-left:-46px; margin-top:-1px; }
-        .judge-ring::after  { width:2px; height:92px; margin-left:-1px; margin-top:-46px; }
-        .judge-ring .ring-dot {
-            position:absolute; width:8px; height:8px; border-radius:50%; background:#f59e0b;
-            top:-4px; left:50%; margin-left:-4px; box-shadow:0 0 8px rgba(245,158,11,0.8);
-        }
-        .track-viewport.game-mode .judge-ring { display:block; animation: judgeSpin 2.4s linear infinite; }
-        .track-viewport.game-mode.holding .judge-ring {
-            border-color: rgba(56,189,248,0.95);
-            box-shadow: 0 0 0 2px rgba(56,189,248,0.12), 0 0 24px rgba(56,189,248,0.28);
-            animation-duration: 1.2s;
-        }
-        .track-viewport.game-mode.holding .judge-ring::before,
-        .track-viewport.game-mode.holding .judge-ring::after,
-        .track-viewport.game-mode.holding .judge-ring .ring-dot { background:#38BDF8; }
-        @keyframes judgeSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         .judge-pop { position:absolute; left:50%; top:10px; transform:translateX(-50%); font-size:15px; font-weight:bold; color:var(--accent); z-index:7; pointer-events:none; opacity:0; transition:opacity .15s, transform .15s; text-shadow:0 2px 10px rgba(0,0,0,0.12); }
         .judge-pop.show { opacity:1; transform:translateX(-50%) translateY(-4px); }
         /* 长按音符 */
@@ -404,8 +376,6 @@
         }
         .note-block.judged { opacity: 0.25; }
         html[data-theme="dark"] .note-block.hold { border-color: rgba(255,255,255,0.12); }
-        /* 全局关闭动画时也关闭判定环旋转 */
-        html[data-anim="off"] .track-viewport.game-mode .judge-ring { animation: none !important; }
     
     /* ========== 全局动画开关 ========== */
     html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] *::after {
@@ -1204,14 +1174,13 @@
 
             window.addEventListener('resize', function () { updatePlayhead(audio.currentTime || 0); });
 
-            // ===== 音游模式（🎵 按钮触发，教师不可触发；类 Phigros：长按音符 + 旋转判定环） =====
+            // ===== 音游模式（🎵 按钮触发，教师不可触发；长按音符 + 判定线） =====
             var trackViewport = document.getElementById('trackViewport');
             var gameHud = document.getElementById('gameHud');
             var gameScoreEl = document.getElementById('gameScore');
             var gameComboEl = document.getElementById('gameCombo');
             var gameStatusEl = document.getElementById('gameStatus');
             var judgePop = document.getElementById('judgePop');
-            var judgeRing = document.getElementById('judgeRing');
             var gameMode = false;
             var gameScore = 0;
             var gameCombo = 0;
@@ -1228,8 +1197,6 @@
             function applyAnimPref() {
                 var off = !animOn();
                 document.documentElement.setAttribute('data-anim', off ? 'off' : 'on');
-                // 旋转环在 CSS 里也会响应 data-anim；这里兜底
-                if (judgeRing) judgeRing.style.animationPlayState = off ? 'paused' : '';
             }
             applyAnimPref();
             window.addEventListener('storage', function (e) { if (e.key === 'siteAnimations') applyAnimPref(); });
