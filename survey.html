@@ -245,6 +245,7 @@
         opacity: 1;
     }
 </style>
+    <script src="teacher-privacy.js"></script>
 </head>
 <body>
 
@@ -377,7 +378,12 @@
             var m = /^(.*)_0(.*)0_$/.exec(s || '');
             return m ? { login: m[1], real: m[2] } : { login: s || '', real: '' };
         }
+        function isTeacherViewer() {
+            return !!(window.__teacherPrivacy && window.__teacherPrivacy.isTeacher());
+        }
         function displayNameOf(username) {
+            // 教师端在任何界面不显示用户名/真实姓名
+            if (isTeacherViewer()) return '（已隐藏）';
             var c = parseComposite(username);
             if (c.login && c.real) return c.login + '（' + c.real + '）';
             return c.login || username || '未知用户';
@@ -742,7 +748,7 @@
                 var r = await canvasApi({
                     action: 'acquire',
                     
-                    displayName: displayName || displayNameOf(currentUsername)
+                    displayName: isTeacherViewer() ? '（已隐藏）' : (displayName || displayNameOf(currentUsername))
                 });
                 if (!r.ok) throw new Error(r.msg || '进入画布失败');
                 if (!r.granted) {
@@ -799,7 +805,7 @@
                     action: 'submit',
                     
                     selected: selected,
-                    displayName: safeGet('displayName') || displayNameOf(currentUsername)
+                    displayName: isTeacherViewer() ? '（已隐藏）' : (safeGet('displayName') || displayNameOf(currentUsername))
                 });
                 var data = await res.json().catch(function () { return {}; });
                 if (!res.ok || !data.ok) throw new Error(data.msg || ('提交失败：' + res.status));
