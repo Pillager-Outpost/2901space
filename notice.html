@@ -460,8 +460,16 @@
         }
         // 展示用：登录用户名（真实姓名）
         function displayNameOf(username) {
-            // 教师端在任何界面不显示用户名/真实姓名
-            if (viewerLevel === 'teacher' || (window.__teacherPrivacy && window.__teacherPrivacy.isTeacher())) return '（已隐藏）';
+            // 教师端：学生仅显示真实姓名，自己显示用户名（真实姓名）；其他角色保持原样
+            if (window.__teacherPrivacy && window.__teacherPrivacy.formatName) {
+                return window.__teacherPrivacy.formatName(username);
+            }
+            if (viewerLevel === 'teacher') {
+                var me = parseComposite(currentUsername);
+                var tc = parseComposite(username);
+                if (username === currentUsername && me.login && me.real) return me.login + '（' + me.real + '）';
+                return tc.real || '（已隐藏）';
+            }
             var c = parseComposite(username);
             if (c.login && c.real) return c.login + '（' + c.real + '）';
             return c.login || username || '未知用户';
