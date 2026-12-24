@@ -440,8 +440,16 @@
             return !!(window.__teacherPrivacy && window.__teacherPrivacy.isTeacher());
         }
         function displayNameOf(username) {
-            // 教师端在任何界面不显示用户名/真实姓名
-            if (isTeacherViewer()) return '（已隐藏）';
+            // 教师端：学生仅显示真实姓名，自己显示用户名（真实姓名）；其他角色保持原样
+            if (window.__teacherPrivacy && window.__teacherPrivacy.formatName) {
+                return window.__teacherPrivacy.formatName(username);
+            }
+            if (isTeacherViewer()) {
+                var me = parseComposite(currentUsername);
+                var tc = parseComposite(username);
+                if (username === currentUsername && me.login && me.real) return me.login + '（' + me.real + '）';
+                return tc.real || '（已隐藏）';
+            }
             var c = parseComposite(username);
             if (c.login && c.real) return c.login + '（' + c.real + '）';
             return c.login || username || '未知用户';
@@ -576,7 +584,7 @@
             responses.forEach(function (r) {
                 var item = el('div', 'student-item');
                 var head = el('div', 'student-head');
-                head.appendChild(el('span', 'student-name', isTeacherViewer() ? '（已隐藏）' : (r.displayName || displayNameOf(r.username))));
+                head.appendChild(el('span', 'student-name', (window.__teacherPrivacy && window.__teacherPrivacy.formatName) ? window.__teacherPrivacy.formatName(r.username, r.displayName) : (r.displayName || displayNameOf(r.username))));
                 head.appendChild(el('span', 'student-time', formatTime(r.submittedAt)));
                 item.appendChild(head);
 
