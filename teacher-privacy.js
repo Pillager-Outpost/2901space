@@ -1,4 +1,7 @@
-/* 教师端隐私：任何界面都不显示用户名 / 真实姓名 */
+/* 教师端隐私保护：
+ * - 看不见其他用户（学生）的登录用户名，但可以看见其真实姓名
+ * - 可以看见自己的用户名和真实姓名
+ */
 (function () {
   var SUPABASE_URL = 'https://htufjnhmowvfocwukrft.supabase.co';
   var ANON_KEY = 'sb_publishable_X5i03Y12PA5L71QARR9TIw_6FOlJpVr';
@@ -22,28 +25,116 @@
     } catch (e) { return ''; }
   }
 
+  function parseComposite(s) {
+    var m = /^(.*)_0(.*)0_$/.exec(s || '');
+    return m ? { login: m[1], real: m[2] } : { login: s || '', real: '' };
+  }
+  function isComposite(s) {
+    return /^.{1,32}_0.{1,32}0_$/.test(String(s || ''));
+  }
+
   var token = safeGet('token') || '';
   var level = tokenLevel(token) || safeGet('userLevelCache') || '';
   var isTeacher = level === 'teacher';
-  var MASK = '（已隐藏）';
-  var COMPOSITE = /^.{1,32}_0.{1,32}0_$/;
   var observer = null;
 
-  // 初始 CSS 兜底：页面脚本先渲染用户名时也立即隐藏，待 DOMContentLoaded 替换为「（已隐藏）」
-  var guard = document.createElement('style');
-  guard.id = 'teacher-privacy-guard';
-  guard.textContent =
-    'html[data-teacher-privacy="on"] #displayName,' +
-    'html[data-teacher-privacy="on"] #topbarName,' +
-    'html[data-teacher-privacy="on"] #currentUser,' +
-    'html[data-teacher-privacy="on"] .notice-author,' +
-    'html[data-teacher-privacy="on"] .student-name,' +
-    'html[data-teacher-privacy="on"] .username-edit,' +
-    'html[data-teacher-privacy="on"] #tableBody td:first-child { visibility: hidden !important; }';
-  document.head.appendChild(guard);
+  function selfComposite() {
+    return safeGet('username') || '';
+  }
+  function selfParsed() {
+    return parseComposite(selfComposite());
+  }
+
+  /* 判断 username（拼接主键）是否就是当前登录者自己 */
+  function isSelf(username) {
+    var self = selfComposite();
+    if (!self || !username) return false;
+    if (username === self) return true;
+    if (isComposite(username)) {
+      var a = parseComposite(self);
+      var b = parseComposite(username);
+      return !!(a.login && a.real && a.login === b.login && a.real === b.real);
+    }
+    return false;
+  }
 
   function setText(node, text) {
     if (node && node.textContent !== text) node.textContent = text;
+  }
+
+  function extractReal(displayName) {
+    if (!displayName) return '';
+    var d = String(displayName).trim();
+    if (isComposite(d)) return parseComposite(d).real;
+    var m = /^(.+?)[（(]([^（）()]+)[）)]$/.exec(d);
+    if (m) return m[2];
+    return d;
+  }
+
+  /* 统一的展示名格式化：
+   * - 非教师：保持原样（登录名（真实姓名））
+   * - 教师看自己：用户名（真实姓名）
+   * - 教师看别人：仅真实姓名（没有真实姓名时显示（已隐藏））
+   */
+  function formatName(username, displayNameFallback) {
+    var u = username || '';
+    var c = parseComposite(u);
+    var fallback = displayNameFallback || '';
+    var normal = fallback || (c.login && c.real ? c.login + '（' + c.real + '）' : (c.login || u || '未知用户'));
+
+    if (!isTeacher) return normal;
+
+    var me = selfParsed();
+    var selfMatch = false;
+    if (u && isSelf(u)) selfMatch = true;
+    if (!selfMatch && !u && fallback && me.real) {
+      var fbReal = extractReal(fallback);
+      if (fbReal && fbReal === me.real) selfMatch = true;
+    }
+    if (selfMatch) {
+      if (me.login && me.real) return me.login + '（' + me.real + '）';
+      return fallback || (c.login && c.real ? c.login + '（' + c.real + '）' : (me.login || u || '未知用户'));
+    }
+
+    var real = '';
+    if (c.real) real = c.real;
+    else if (fallback) real = extractReal(fallback);
+    if (!real || real === '（已隐藏）') return '（已隐藏）';
+    return real;
+  }
+
+  /* 把一段“登录名（真实姓名）”或拼接主键文本转为当前视角下的展示名 */
+  function convertDisplayText(raw) {
+    var text = String(raw == null ? '' : raw);
+    var trimmed = text.trim();
+    if (!trimmed) return text;
+    if (isComposite(trimmed)) {
+      var formatted = formatName(trimmed);
+      return text.replace(trimmed, formatted);
+    }
+    var m = /^(.+?)[（(]([^（）()]+)[）)]$/.exec(trimmed);
+    if (m) {
+      var me = selfParsed();
+      if (me.login && me.real && m[1] === me.login && m[2] === me.real) return text;
+      return text.replace(trimmed, m[2]);
+    }
+    return text;
+  }
+
+  function scrubElement(el) {
+    if (!el || el.nodeType !== 1) return;
+    if (el.classList.contains('notice-author')) {
+      // 保留装饰圆点与 ADMIN 徽章，只处理文本节点
+      Array.prototype.slice.call(el.childNodes).forEach(function (cn) {
+        if (cn.nodeType === 3 && cn.nodeValue && cn.nodeValue.trim()) {
+          cn.nodeValue = convertDisplayText(cn.nodeValue);
+        }
+      });
+    } else if (el.classList.contains('student-name')) {
+      var txt = (el.textContent || '').trim();
+      var next = convertDisplayText(txt);
+      if (next !== el.textContent) setText(el, next);
+    }
   }
 
   function scrub(root) {
@@ -51,35 +142,19 @@
     var scope = root || document;
     if (scope === document && !document.body) return;
 
-    setText(document.getElementById('displayName'), '教师');
-    setText(document.getElementById('topbarName'), '用户主页');
-    setText(document.getElementById('currentUser'), MASK);
+    if (scope.nodeType === 1 && (scope.classList.contains('notice-author') || scope.classList.contains('student-name'))) {
+      scrubElement(scope);
+    }
+    var els = scope.querySelectorAll ? scope.querySelectorAll('.notice-author, .student-name') : [];
+    Array.prototype.forEach.call(els, scrubElement);
 
-    var els = scope.querySelectorAll ? scope.querySelectorAll('.notice-author, .student-name, .username-edit') : [];
-    Array.prototype.forEach.call(els, function (el) {
-      if (el.classList.contains('notice-author')) {
-        // 保留装饰圆点与 ADMIN 徽章，只替换文本节点
-        Array.prototype.slice.call(el.childNodes).forEach(function (cn) {
-          if (cn.nodeType === 3 && cn.nodeValue && cn.nodeValue.trim()) cn.nodeValue = ' ' + MASK + ' ';
-        });
-      } else {
-        setText(el, MASK);
-      }
-    });
-
-    // 清除修改资料页预填的登录名和真实姓名
-    ['newLogin', 'newReal'].forEach(function (id) {
-      var inp = document.getElementById(id);
-      if (inp && inp.value) inp.value = '';
-    });
-
-    // 兜底：任意文本节点中出现的拼接主键
+    // 兜底：文本节点中直接出现的拼接主键，教师视角下转为真实姓名（自己保留用户名+姓名）
     var tw = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
     var t;
     while ((t = tw.nextNode())) {
       if (!t.nodeValue) continue;
       if (t.parentElement && /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(t.parentElement.tagName)) continue;
-      if (COMPOSITE.test(t.nodeValue.trim())) t.nodeValue = MASK;
+      if (isComposite(t.nodeValue.trim())) t.nodeValue = convertDisplayText(t.nodeValue);
     }
   }
 
@@ -93,7 +168,6 @@
     isTeacher = !!on;
     listeners.forEach(function (fn) { try { fn(isTeacher); } catch (e) {} });
     var html = document.documentElement;
-    var g = document.getElementById('teacher-privacy-guard');
     if (isTeacher) {
       html.setAttribute('data-teacher-privacy', 'on');
       safeSet('userLevelCache', 'teacher');
@@ -118,10 +192,8 @@
         });
         observer.observe(document.body, { childList: true, subtree: true, characterData: true });
       }
-      if (g) g.remove();
     } else {
       html.removeAttribute('data-teacher-privacy');
-      if (g) g.remove();
       if (observer) { observer.disconnect(); observer = null; }
     }
   }
@@ -130,10 +202,11 @@
     isTeacher: function () { return isTeacher; },
     apply: apply,
     onChange: onChange,
-    level: function () { return level; }
+    level: function () { return level; },
+    formatName: formatName,
+    isSelf: isSelf,
+    parseComposite: parseComposite
   };
-
-  if (isTeacher) document.documentElement.setAttribute('data-teacher-privacy', 'on');
 
   function init() {
     if (isTeacher) apply(true);
