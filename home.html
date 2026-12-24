@@ -1188,9 +1188,9 @@
                     if (data.level === 'teacher') {
                         var mb = document.getElementById('musicBox');
                         if (mb) mb.style.display = 'none';
-                        // 教师端不显示用户名/真实姓名
+                        // 教师端可见自己的真实姓名
                         var dn = document.getElementById('displayName');
-                        if (dn) dn.textContent = '教师';
+                        if (dn) dn.textContent = displayName;
                     } else {
                         var dn2 = document.getElementById('displayName');
                         if (dn2) dn2.textContent = displayName;
