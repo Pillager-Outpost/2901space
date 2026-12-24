@@ -262,7 +262,7 @@
         var tableBody = document.getElementById('tableBody');
 
         function denyTeacher() {
-            tableBody.innerHTML = '<tr><td colspan="4" class="loading">教师端无权查看用户列表</td></tr>';
+            tableBody.innerHTML = '<tr><td colspan="4" class="loading">仅管理员可查看用户列表</td></tr>';
         }
         if (window.__teacherPrivacy) window.__teacherPrivacy.onChange(function (t) { if (t) denyTeacher(); });
         if (!currentUsername || !token) {
