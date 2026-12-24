@@ -331,11 +331,13 @@
                     <tr>
                         <td>
                             <div style="font-weight:bold; margin-bottom:2px;">
-                                <span class="username-edit" onclick="editUsername(${index})" id="uname-${index}">${displayName}</span>
+                                <span class="username-edit" onclick="editUsername(${index})" id="name-txt-${index}" title="点击修改用户名">
+                                    ${displayName} ✏️
+                                </span>
                             </div>
-                            <div style="font-size:0.8em; color:var(--text-muted);">${realName}</div>
+                            ${realName ? `<div style="font-size:0.8em; color:var(--text-muted);">(${realName})</div>` : ''}
                         </td>
-                        <td class="pwd-cell" id="pwd-${index}" style="color:var(--text-muted)">（已隐藏）</td>
+                        <td id="pwd-cell-${index}" style="font-family:monospace; font-size:0.9em;color:var(--text-muted);">（哈希存储）</td>
                         <td>
                             <select class="level-select" onchange="changeLevel(${index}, this.value)" ${isSelf ? 'disabled title="不能修改自己的权限"' : ''}>
                                 <option value="student" ${user.level === 'student' ? 'selected' : ''}>student</option>
@@ -345,27 +347,45 @@
                         </td>
                         <td>
                             <div class="action-cell">
-                                <button class="btn-icon" onclick="togglePwd(${index})" title="显示/隐藏密码" id="btn-pwd-${index}">🔑</button>
-                                ${isSelf ? '' : `<button class="btn-icon btn-delete" onclick="deleteUser(${index})" title="删除用户">✖</button>`}
+                                <button class="btn-icon" onclick="resetPassword(${index})" title="重置密码">🔑</button>
+                                ${isSelf ? '' : `<button class="btn-icon btn-delete" onclick="deleteUser(${index})" title="删除用户">🗑️</button>`}
                             </div>
                         </td>
                     </tr>
                 `;
             });
+
             tableBody.innerHTML = html;
         }
 
         window.togglePwd = function(index) {
-            let pwdTd = document.getElementById('pwd-' + index);
-            let btn = document.getElementById('btn-pwd-' + index);
-            if (pwdVisible[index]) {
-                pwdTd.textContent = '••••••';
-                btn.textContent = '🔑';
-                pwdVisible[index] = false;
-            } else {
-                pwdTd.textContent = usersData[index].password;
-                btn.textContent = '🔓';
-                pwdVisible[index] = true;
+            alert('密码为哈希存储，不支持查看明文。请使用 🔑 重置密码。');
+        };
+
+        window.resetPassword = async function(index) {
+            let user = usersData[index];
+            let name = user.username;
+            let newPassword = prompt('请输入用户「' + name + '」的新密码（6~128 位）：');
+            if (newPassword === null) return;
+            newPassword = String(newPassword);
+            if (newPassword.length < 6 || newPassword.length > 128) {
+                alert('新密码长度需在 6~128 位之间');
+                return;
+            }
+            if (!confirm('确认将「' + name + '」的密码重置为新密码？')) return;
+            try {
+                let data = await apiCall({
+                    action: 'update_password',
+                    targetUser: user.username,
+                    newPassword: newPassword
+                });
+                if (data.ok) {
+                    alert('密码已更新');
+                } else {
+                    alert(data.msg || '修改失败');
+                }
+            } catch (e) {
+                alert('网络异常');
             }
         };
 
