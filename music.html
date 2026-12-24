@@ -297,9 +297,13 @@
             <div class="now-playing">
                 <div>
                     <div class="song-title" id="songTitle">星空</div>
-                    <div class="song-meta">作曲：史炎鑫 <span id="songTag">原创</span></div>
+                    <div class="song-meta"><span id="songComposer">作曲：史炎鑫</span> <span id="songTag">原创</span></div>
                 </div>
-                <div class="song-index" id="songIndex">1 / 1</div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+                    <div class="song-index" id="songIndex">1 / 1</div>
+                    <label class="ctrl-btn" for="localAudioInput" title="播放本地音乐" aria-label="播放本地音乐" style="width:auto;padding:0 14px;border-radius:12px;font-size:0.9em;cursor:pointer;">📂 本地音乐</label>
+                    <input id="localAudioInput" type="file" accept="audio/*" style="display:none;">
+                </div>
             </div>
 
             <div class="controls">
@@ -923,7 +927,11 @@
             var timeCur = document.getElementById('timeCur');
             var timeDur = document.getElementById('timeDur');
             var songTitle = document.getElementById('songTitle');
+            var songComposer = document.getElementById('songComposer');
+            var songTag = document.getElementById('songTag');
             var songIndex = document.getElementById('songIndex');
+            var localAudioInput = document.getElementById('localAudioInput');
+            var localObjectUrl = null;
             var notesLayer = document.getElementById('notesLayer');
             var pitchAxis = document.getElementById('pitchAxis');
             var trackLanes = document.getElementById('trackLanes');
@@ -976,6 +984,119 @@
                 return 10 + idx * LANE_H + (LANE_H - NOTE_H) / 2;
             }
 
+            function clampMidi(m) { return Math.max(48, Math.min(88, Math.round(m))); }
+
+            // 为本地音乐生成可玩的音游谱面（基于音频能量峰值；失败则回退到节奏网格）
+            async function generateChartFromFile(file, duration) {
+                var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return generateFallbackChart(duration);
+                try {
+                    var buf = await file.arrayBuffer();
+                    var ctx = new AudioCtx();
+                    var audioBuf = await ctx.decodeAudioData(buf.slice(0));
+                    var sr = audioBuf.sampleRate;
+                    var ch0 = audioBuf.getChannelData(0);
+                    var ch1 = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : null;
+                    var total = audioBuf.length;
+                    var dur = audioBuf.duration || duration || 0;
+                    var windowSize = Math.floor(sr * 0.18); // ~180ms
+                    var hop = Math.floor(sr * 0.10);
+                    var energies = [];
+                    for (var i = 0; i + windowSize <= total; i += hop) {
+                        var sum = 0;
+                        for (var j = 0; j < windowSize; j += 4) { // subsample for speed
+                            var s0 = ch0[i + j] || 0;
+                            var s1 = ch1 ? (ch1[i + j] || 0) : s0;
+                            var v = (s0 + s1) * 0.5;
+                            sum += v * v;
+                        }
+                        energies.push({ t: i / sr, e: sum / (windowSize / 4) });
+                    }
+                    try { await ctx.close(); } catch (e) {}
+
+                    if (!energies.length) return generateFallbackChart(dur);
+
+                    // local average for adaptive threshold
+                    var peaks = [];
+                    var radius = 4;
+                    for (var k = 1; k < energies.length - 1; k++) {
+                        var e = energies[k].e;
+                        var avg = 0, cnt = 0;
+                        for (var a = Math.max(0, k - radius); a <= Math.min(energies.length - 1, k + radius); a++) { avg += energies[a].e; cnt++; }
+                        avg = cnt ? avg / cnt : 0;
+                        var isPeak = e > avg * 1.35 && e > 0.00002;
+                        if (isPeak && e >= energies[k-1].e && e >= energies[k+1].e) {
+                            peaks.push({ t: energies[k].t, e: e });
+                        }
+                    }
+                    // thin out peaks to be playable
+                    var minGap = 0.22;
+                    var filtered = [];
+                    for (var p = 0; p < peaks.length; p++) {
+                        if (!filtered.length || peaks[p].t - filtered[filtered.length - 1].t >= minGap) filtered.push(peaks[p]);
+                    }
+                    // if too few/too many, adjust
+                    if (filtered.length < Math.max(12, dur * 0.6)) {
+                        return generateFallbackChart(dur, energies);
+                    }
+                    if (filtered.length > dur * 3.2) {
+                        var thinned = [];
+                        var gap2 = 0.32;
+                        for (var q = 0; q < filtered.length; q++) {
+                            if (!thinned.length || filtered[q].t - thinned[thinned.length - 1].t >= gap2) thinned.push(filtered[q]);
+                        }
+                        filtered = thinned;
+                    }
+
+                    // map energy to pitch and duration
+                    var maxE = 0;
+                    for (var m = 0; m < filtered.length; m++) if (filtered[m].e > maxE) maxE = filtered[m].e;
+                    var notes = [];
+                    for (var n = 0; n < filtered.length; n++) {
+                        var pk = filtered[n];
+                        var ratio = maxE > 0 ? Math.sqrt(pk.e / maxE) : 0.5;
+                        var midi = clampMidi(55 + Math.round(ratio * 26) + ((n % 3) - 1));
+                        var nextT = (n + 1 < filtered.length) ? filtered[n + 1].t : (dur || pk.t + 0.5);
+                        var gap = Math.max(0.12, nextT - pk.t - 0.05);
+                        var hold = gap > 0.62 && (n % 4 === 0);
+                        var ndur = hold ? Math.min(0.9, gap * 0.8) : Math.min(0.32, gap * 0.6);
+                        ndur = Math.max(0.14, ndur);
+                        if (pk.t + ndur > dur - 0.05) ndur = Math.max(0.1, dur - 0.05 - pk.t);
+                        if (ndur < 0.1) continue;
+                        notes.push({ t: +pk.t.toFixed(3), dur: +ndur.toFixed(3), midi: midi });
+                    }
+                    return notes.length ? notes : generateFallbackChart(dur);
+                } catch (e) {
+                    console.warn('generateChartFromFile failed, fallback', e);
+                    return generateFallbackChart(duration || 0);
+                }
+            }
+
+            function generateFallbackChart(duration, energies) {
+                var dur = Math.max(8, duration || 60);
+                var notes = [];
+                var step = 0.42;
+                var base = 60;
+                for (var t = 1.0; t < dur - 0.5; t += step) {
+                    var i = notes.length;
+                    // slight variation
+                    if (i % 8 === 7) continue;
+                    var wave = Math.sin(i * 0.7) * 6 + Math.cos(i * 0.23) * 4;
+                    var midi = clampMidi(base + Math.round(wave) + (i % 4 === 0 ? 5 : 0));
+                    var ndur = (i % 6 === 0) ? 0.65 : 0.22;
+                    if (t + ndur >= dur - 0.1) ndur = 0.18;
+                    // if we have energies, bias pitch by local energy
+                    if (energies && energies.length) {
+                        var idx = Math.min(energies.length - 1, Math.floor((t / dur) * energies.length));
+                        var e = energies[idx] ? energies[idx].e : 0;
+                        var maxE = 0; for (var k=0;k<energies.length;k+=8){ if(energies[k].e>maxE) maxE=energies[k].e; }
+                        if (maxE > 0) midi = clampMidi(55 + Math.round(Math.sqrt(e/maxE) * 24));
+                    }
+                    notes.push({ t: +t.toFixed(3), dur: +ndur.toFixed(3), midi: midi });
+                }
+                return notes;
+            }
+
             var noteEls = [];
             function renderNotes(track) {
                 notesLayer.innerHTML = '';
@@ -1007,11 +1128,17 @@
                 notesLayer.style.width = Math.max(800, fullDur * PX_PER_SEC + 600) + 'px';
             }
 
+            function setTrackMeta(track) {
+                songTitle.textContent = track.title;
+                songComposer.textContent = track.composer ? ('作曲：' + track.composer) : (track.isLocal ? '本地文件' : '');
+                songTag.textContent = track.isLocal ? '本地' : '原创';
+                songIndex.textContent = (currentIndex + 1) + ' / ' + tracks.length;
+            }
+
             function loadTrack(index) {
                 currentIndex = index;
                 var track = tracks[currentIndex];
-                songTitle.textContent = track.title;
-                songIndex.textContent = (currentIndex + 1) + ' / ' + tracks.length;
+                setTrackMeta(track);
                 audio.src = track.src;
                 audio.load();
                 setAnchor(0);
@@ -1022,7 +1149,34 @@
                 currentPitchEl.textContent = '--';
                 renderNotes(track);
                 updatePlayhead(0);
+                resetGame();
+                if (gameMode) gameStatusEl.textContent = '播放中：点击/空格判定，长条按住';
                 syncButtons();
+
+                // 本地音乐：首次加载后异步生成谱面
+                if (track.isLocal && (!track.notes || !track.notes.length) && track._file && !track._charting) {
+                    track._charting = true;
+                    gameStatusEl.textContent = gameMode ? '正在为本地音乐生成音游谱面…' : gameStatusEl.textContent;
+                    currentPitchEl.textContent = '生成谱面中…';
+                    generateChartFromFile(track._file, track.duration || 0).then(function (notes) {
+                        track.notes = notes || [];
+                        track._charting = false;
+                        if (tracks[currentIndex] === track) {
+                            renderNotes(track);
+                            updatePlayhead(audio.currentTime || 0);
+                            if (gameMode) gameStatusEl.textContent = '谱面已生成：点击/空格判定，长条按住';
+                            currentPitchEl.textContent = '--';
+                        }
+                    }).catch(function () {
+                        track._charting = false;
+                        if (tracks[currentIndex] === track) {
+                            track.notes = generateFallbackChart(track.duration || audio.duration || 60);
+                            renderNotes(track);
+                            if (gameMode) gameStatusEl.textContent = '已使用节奏谱面：点击/空格判定，长条按住';
+                            currentPitchEl.textContent = '--';
+                        }
+                    });
+                }
             }
 
             function syncButtons() {
@@ -1150,7 +1304,15 @@
                 updatePlayhead(audio.currentTime || 0);
             });
             audio.addEventListener('loadedmetadata', function () {
-                if (isFinite(audio.duration)) timeDur.textContent = fmtTime(audio.duration);
+                if (isFinite(audio.duration)) {
+                    timeDur.textContent = fmtTime(audio.duration);
+                    var t = tracks[currentIndex];
+                    if (t && (!t.duration || t.isLocal)) t.duration = audio.duration;
+                    // widen note layer to full duration
+                    var maxT = 0;
+                    for (var i=0;i<noteEls.length;i++){ var end = parseFloat(noteEls[i].dataset.t||'0') + parseFloat(noteEls[i].dataset.dur||'0'); if(end>maxT) maxT=end; }
+                    notesLayer.style.width = Math.max(800, Math.max(t ? (t.duration||0) : 0, maxT) * PX_PER_SEC + 600) + 'px';
+                }
             });
             // 平滑播放头与进度由 requestAnimationFrame 驱动
             audio.addEventListener('ended', function () {
@@ -1437,6 +1599,38 @@
                     keyHolding = false;
                     endPress();
                 }
+            });
+
+            // 本地音乐：可选择设备上的音频文件播放，并自动生成可玩的音游谱面
+            localAudioInput.addEventListener('change', async function () {
+                var file = localAudioInput.files && localAudioInput.files[0];
+                if (!file) return;
+                try {
+                    if (localObjectUrl) URL.revokeObjectURL(localObjectUrl);
+                } catch (e) {}
+                localObjectUrl = URL.createObjectURL(file);
+                var title = file.name.replace(/\.[^.\/\\]+$/, '') || '本地音乐';
+                var localTrack = {
+                    title: title,
+                    composer: '本地文件',
+                    src: localObjectUrl,
+                    duration: 0,
+                    pitchDesc: 'C3 - E6',
+                    notes: [],
+                    isLocal: true,
+                    _file: file
+                };
+                // 替换已有本地曲目或追加
+                var existingLocal = -1;
+                for (var i = 0; i < tracks.length; i++) { if (tracks[i] && tracks[i].isLocal) { existingLocal = i; break; } }
+                if (existingLocal >= 0) tracks[existingLocal] = localTrack;
+                else tracks.push(localTrack);
+                var idx = existingLocal >= 0 ? existingLocal : (tracks.length - 1);
+                loadTrack(idx);
+                var p = audio.play();
+                if (p && p.catch) p.catch(function(){});
+                // 重置 input 以便同一文件可再次选择
+                localAudioInput.value = '';
             });
 
             buildAxis();
