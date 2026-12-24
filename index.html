@@ -757,13 +757,7 @@
             }
 
             function refreshName() {
-                // 教师端在任何界面不显示用户名/真实姓名
-                var cachedLevel = '';
-                try { cachedLevel = localStorage.getItem('userLevelCache') || ''; } catch (e) {}
-                if (cachedLevel === 'teacher' || (window.__teacherPrivacy && window.__teacherPrivacy.isTeacher())) {
-                    nameEl.textContent = '用户主页';
-                    return;
-                }
+                // 教师端可看见自己的用户名和真实姓名
                 var cur = parseComposite(username);
                 var real = cur.real || displayName || '';
                 nameEl.textContent = cur.login
@@ -772,7 +766,7 @@
             }
             refreshName();
 
-            // 服务端二次确认身份：教师端隐藏用户名
+            // 服务端二次确认身份并缓存；教师端隐私由 teacher-privacy.js 处理（隐藏学生用户名、保留真实姓名）
             fetch('https://htufjnhmowvfocwukrft.supabase.co/functions/v1/get_user', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'apikey': 'sb_publishable_X5i03Y12PA5L71QARR9TIw_6FOlJpVr', 'Authorization': 'Bearer ' + token },
@@ -780,10 +774,7 @@
             }).then(function(r){ return r.json(); }).then(function(d){
                 if (d && d.ok && d.level) {
                     try { localStorage.setItem('userLevelCache', d.level); } catch (e) {}
-                    if (d.level === 'teacher') {
-                        nameEl.textContent = '用户主页';
-                        if (window.__teacherPrivacy) window.__teacherPrivacy.apply(true);
-                    }
+                    if (d.level === 'teacher' && window.__teacherPrivacy) window.__teacherPrivacy.apply(true);
                 }
             }).catch(function(){});
 
