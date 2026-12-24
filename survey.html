@@ -382,8 +382,16 @@
             return !!(window.__teacherPrivacy && window.__teacherPrivacy.isTeacher());
         }
         function displayNameOf(username) {
-            // 教师端在任何界面不显示用户名/真实姓名
-            if (isTeacherViewer()) return '（已隐藏）';
+            // 教师端：学生仅显示真实姓名，自己显示用户名（真实姓名）；其他角色保持原样
+            if (window.__teacherPrivacy && window.__teacherPrivacy.formatName) {
+                return window.__teacherPrivacy.formatName(username);
+            }
+            if (isTeacherViewer()) {
+                var me = parseComposite(currentUsername);
+                var tc = parseComposite(username);
+                if (username === currentUsername && me.login && me.real) return me.login + '（' + me.real + '）';
+                return tc.real || '（已隐藏）';
+            }
             var c = parseComposite(username);
             if (c.login && c.real) return c.login + '（' + c.real + '）';
             return c.login || username || '未知用户';
@@ -713,7 +721,8 @@
 
         function busyText(holder, name) {
             if (holder === currentUsername) return '你已在另一个窗口打开画布，请先关闭。';
-            return '画布正在被 ' + (name || '某位同学') + ' 使用，稍后再试。';
+            var shownName = (window.__teacherPrivacy && window.__teacherPrivacy.formatName) ? window.__teacherPrivacy.formatName(holder, name) : (name || '某位同学');
+            return '画布正在被 ' + shownName + ' 使用，稍后再试。';
         }
 
         async function initCanvas() {
@@ -748,7 +757,7 @@
                 var r = await canvasApi({
                     action: 'acquire',
                     
-                    displayName: isTeacherViewer() ? '（已隐藏）' : (displayName || displayNameOf(currentUsername))
+                    displayName: (displayName || displayNameOf(currentUsername))
                 });
                 if (!r.ok) throw new Error(r.msg || '进入画布失败');
                 if (!r.granted) {
@@ -805,7 +814,7 @@
                     action: 'submit',
                     
                     selected: selected,
-                    displayName: isTeacherViewer() ? '（已隐藏）' : (safeGet('displayName') || displayNameOf(currentUsername))
+                    displayName: (safeGet('displayName') || displayNameOf(currentUsername))
                 });
                 var data = await res.json().catch(function () { return {}; });
                 if (!res.ok || !data.ok) throw new Error(data.msg || ('提交失败：' + res.status));
