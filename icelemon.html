@@ -277,7 +277,7 @@
                         <textarea id="chatInput" rows="2" placeholder="输入你想说的话…" maxlength="500"></textarea>
                         <button id="sendBtn" type="button">发送</button>
                     </div>
-                    <div class="input-hint">按 Enter 发送，Shift + Enter 换行。仅学生可使用。</div>
+                    <div class="input-hint">按 Enter 发送，Shift + Enter 换行。仅学生 / 管理员可使用。</div>
                 </div>
             </div>
         </div>
@@ -410,10 +410,10 @@
                     body: JSON.stringify({})
                 });
                 var data = await res.json();
-                if (res.ok && data.ok && data.level === 'student') {
+                if (res.ok && data.ok && (data.level === 'student' || data.level === 'admin')) {
                     return true;
                 }
-                showDenied('当前页面仅学生可使用，你的身份为 ' + ((data && data.level) || '未知') + '。');
+                showDenied('当前页面仅学生 / 管理员可使用，你的身份为 ' + ((data && data.level) || '未知') + '。');
             } catch (e) {
                 showDenied('身份校验失败，请刷新重试。');
             }
