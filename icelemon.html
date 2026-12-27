@@ -160,6 +160,26 @@
             word-break: break-word;
             border: 1px solid var(--border);
         }
+        .bubble.md { white-space: normal; }
+        .bubble.md p { margin: 0 0 0.7em; }
+        .bubble.md p:last-child { margin-bottom: 0; }
+        .bubble.md h1,.bubble.md h2,.bubble.md h3,.bubble.md h4 { margin: 0.6em 0 0.35em; line-height: 1.4; color: var(--heading); }
+        .bubble.md h1 { font-size: 1.25em; }
+        .bubble.md h2 { font-size: 1.15em; }
+        .bubble.md h3,.bubble.md h4 { font-size: 1.05em; }
+        .bubble.md ul,.bubble.md ol { margin: 0.4em 0 0.7em 1.4em; padding: 0; }
+        .bubble.md li { margin: 0.2em 0; }
+        .bubble.md blockquote { margin: 0.6em 0; padding: 6px 12px; border-left: 3px solid var(--blue); background: rgba(77,166,255,0.08); border-radius: 0 8px 8px 0; color: var(--text-muted); }
+        .bubble.md pre { margin: 0.6em 0; padding: 10px 12px; background: rgba(0,0,0,0.06); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; white-space: pre; }
+        [data-theme="dark"] .bubble.md pre { background: rgba(0,0,0,0.25); }
+        .bubble.md code { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 0.92em; background: rgba(0,0,0,0.06); padding: 1px 5px; border-radius: 4px; }
+        [data-theme="dark"] .bubble.md code { background: rgba(255,255,255,0.08); }
+        .bubble.md pre code { background: transparent; padding: 0; border-radius: 0; font-size: 0.9em; white-space: pre; }
+        .bubble.md a { color: var(--blue); text-decoration: underline; word-break: break-all; }
+        .bubble.md hr { border: none; border-top: 1px solid var(--border); margin: 0.8em 0; }
+        .bubble.md table { border-collapse: collapse; margin: 0.6em 0; width: 100%; font-size: 0.95em; display: block; overflow-x: auto; }
+        .bubble.md th,.bubble.md td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+        .bubble.md th { background: rgba(77,166,255,0.08); }
         .msg.user .bubble {
             background: var(--bubble-user-bg);
             color: var(--bubble-user-text);
@@ -340,6 +360,111 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function renderMarkdown(src) {
+            var text = String(src || '').replace(/\r\n?/g, '\n');
+            var codeBlocks = [];
+            text = text.replace(/```([\w-]*)\n?([\s\S]*?)```/g, function (_, lang, code) {
+                var idx = codeBlocks.length;
+                var safe = escapeHtml(code.replace(/\n$/, ''));
+                var cls = lang ? ' class="lang-' + escapeHtml(lang) + '"' : '';
+                codeBlocks.push('<pre><code' + cls + '>' + safe + '</code></pre>');
+                return '\n%%CODEBLOCK' + idx + '%%\n';
+            });
+
+            var lines = text.split('\n');
+            var out = [];
+            var i = 0;
+            function inline(s) {
+                var t = escapeHtml(s);
+                var codes = [];
+                t = t.replace(/`([^`\n]+)`/g, function (_, c) {
+                    var k = codes.length;
+                    codes.push('<code>' + c + '</code>');
+                    return '%%IC' + k + '%%';
+                });
+                t = t.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, function (_, alt, url) {
+                    return '<img src="' + url + '" alt="' + alt + '" style="max-width:100%;border-radius:8px;">';
+                });
+                t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, label, url) {
+                    return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+                });
+                t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+                t = t.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+                t = t.replace(/(^|[^\*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+                t = t.replace(/(^|[^_])_([^_\n]+)_(?!_)/g, '$1<em>$2</em>');
+                t = t.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+                t = t.replace(/%%IC(\d+)%%/g, function (_, k) { return codes[Number(k)] || ''; });
+                return t;
+            }
+            function flushPara(buf) {
+                if (!buf.length) return;
+                out.push('<p>' + inline(buf.join('\n')).replace(/\n/g, '<br>') + '</p>');
+                buf.length = 0;
+            }
+
+            while (i < lines.length) {
+                var line = lines[i];
+                var m;
+                if ((m = line.match(/^%%CODEBLOCK(\d+)%%$/))) {
+                    out.push(codeBlocks[Number(m[1])] || '');
+                    i++; continue;
+                }
+                if (/^\s*$/.test(line)) { i++; continue; }
+                if ((m = line.match(/^(#{1,4})\s+(.*)$/))) {
+                    var level = m[1].length;
+                    out.push('<h' + level + '>' + inline(m[2].trim()) + '</h' + level + '>');
+                    i++; continue;
+                }
+                if (/^(\-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
+                if ((m = line.match(/^>\s?(.*)$/))) {
+                    var q = [];
+                    while (i < lines.length && (m = lines[i].match(/^>\s?(.*)$/))) { q.push(m[1]); i++; }
+                    out.push('<blockquote>' + renderMarkdown(q.join('\n')) + '</blockquote>');
+                    continue;
+                }
+                if ((m = line.match(/^\s*[-*+]\s+(.*)$/))) {
+                    out.push('<ul>');
+                    while (i < lines.length && (m = lines[i].match(/^\s*[-*+]\s+(.*)$/))) { out.push('<li>' + inline(m[1]) + '</li>'); i++; }
+                    out.push('</ul>');
+                    continue;
+                }
+                if ((m = line.match(/^\s*\d+\.\s+(.*)$/))) {
+                    out.push('<ol>');
+                    while (i < lines.length && (m = lines[i].match(/^\s*\d+\.\s+(.*)$/))) { out.push('<li>' + inline(m[1]) + '</li>'); i++; }
+                    out.push('</ol>');
+                    continue;
+                }
+                if (/^\|/.test(line) && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
+                    var rows = [];
+                    while (i < lines.length && /^\|/.test(lines[i])) { rows.push(lines[i]); i++; }
+                    if (rows.length >= 2) {
+                        var parseRow = function (r) {
+                            return r.replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return c.trim(); });
+                        };
+                        var headers = parseRow(rows[0]);
+                        var aligns = parseRow(rows[1]);
+                        out.push('<table><thead><tr>');
+                        headers.forEach(function (h) { out.push('<th>' + inline(h) + '</th>'); });
+                        out.push('</tr></thead><tbody>');
+                        for (var r = 2; r < rows.length; r++) {
+                            var cells = parseRow(rows[r]);
+                            out.push('<tr>');
+                            for (var c = 0; c < headers.length; c++) out.push('<td>' + inline(cells[c] || '') + '</td>');
+                            out.push('</tr>');
+                        }
+                        out.push('</tbody></table>');
+                        continue;
+                    }
+                }
+                var para = [];
+                while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^%%CODEBLOCK\d+%%$/.test(lines[i]) && !/^#{1,4}\s+/.test(lines[i]) && !/^(\-{3,}|\*{3,}|_{3,})\s*$/.test(lines[i]) && !/^>\s?/.test(lines[i]) && !/^\s*[-*+]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i]) && !(/^\|/.test(lines[i]) && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1]))) {
+                    para.push(lines[i]); i++;
+                }
+                flushPara(para);
+            }
+            return out.join('\n');
+        }
+
         function nowTime() {
             var d = new Date();
             var hh = String(d.getHours()).padStart(2, '0');
@@ -362,8 +487,14 @@
             var body = document.createElement('div');
             var bubble = document.createElement('div');
             bubble.className = 'bubble';
-            if (opts && opts.html) bubble.innerHTML = text;
-            else bubble.textContent = text;
+            if (opts && opts.html) {
+                bubble.innerHTML = text;
+            } else if (role === 'ai' && opts && opts.markdown) {
+                bubble.classList.add('md');
+                bubble.innerHTML = renderMarkdown(text);
+            } else {
+                bubble.textContent = text;
+            }
 
             var meta = document.createElement('div');
             meta.className = 'meta';
@@ -451,7 +582,8 @@
                     messages.pop();
                 } else {
                     var reply = String(data.reply);
-                    pending.bubble.textContent = reply;
+                    pending.bubble.classList.add('md');
+                    pending.bubble.innerHTML = renderMarkdown(reply);
                     pending.meta.textContent = '冻柠AI · ' + nowTime();
                     messages.push({ role: 'assistant', content: reply });
                 }
@@ -484,7 +616,7 @@
             var ok = await checkAccess();
             if (!ok) return;
             bindChat();
-            appendMessage('ai', '你好！我是冻柠AI 🍋\n有什么想聊的，尽管告诉我。');
+            appendMessage('ai', '你好！我是冻柠AI 🍋\n\n有什么想聊的，尽管告诉我。', { markdown: true });
             chatInput.focus();
         })();
     </script>
