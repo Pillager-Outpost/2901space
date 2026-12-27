@@ -261,7 +261,7 @@
     <div class="container">
         <div class="card page-header">
             <h1>🍋 <span class="highlight">冻柠AI</span></h1>
-            <p class="sub">和冻柠AI聊聊天吧 · 当前为体验版，回复暂时固定</p>
+            <p class="sub">和冻柠AI聊聊天吧 · 有什么想说的都可以告诉我</p>
         </div>
 
         <div class="card" id="mainCard">
@@ -324,10 +324,12 @@
         var token = safeGet('token');
         var currentUsername = safeGet('username');
         var AUTH_TOKEN = token || '';
+        var CHAT_URL = SUPABASE_URL + '/functions/v1/icelemon';
         var chatLog = document.getElementById('chatLog');
         var chatInput = document.getElementById('chatInput');
         var sendBtn = document.getElementById('sendBtn');
         var sending = false;
+        var messages = [];
 
         function escapeHtml(s) {
             return String(s)
@@ -420,29 +422,48 @@
             sendBtn.textContent = v ? '回复中…' : '发送';
         }
 
-        function replyFixed(userText) {
-            // 临时固定回复
-            return '你好';
-        }
-
         async function handleSend() {
             var text = (chatInput.value || '').trim();
             if (!text || sending) return;
 
             appendMessage('user', text);
+            messages.push({ role: 'user', content: text });
             chatInput.value = '';
             chatInput.style.height = 'auto';
             setSending(true);
 
             var pending = appendMessage('ai', '<span class="typing"><span></span><span></span><span></span></span>', { html: true });
-            var delay = 300 + Math.min(text.length * 20, 700);
-            setTimeout(function () {
-                pending.bubble.textContent = replyFixed(text);
+            try {
+                var res = await fetch(CHAT_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': ANON_KEY,
+                        'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY)
+                    },
+                    body: JSON.stringify({ messages: messages.slice(-20) })
+                });
+                var data = await res.json().catch(function () { return {}; });
+                if (!res.ok || !data.ok || !data.reply) {
+                    var errMsg = (data && (data.msg || data.error)) || ('请求失败（' + res.status + '）');
+                    pending.bubble.textContent = '（' + errMsg + '）';
+                    pending.meta.textContent = '冻柠AI · ' + nowTime();
+                    messages.pop();
+                } else {
+                    var reply = String(data.reply);
+                    pending.bubble.textContent = reply;
+                    pending.meta.textContent = '冻柠AI · ' + nowTime();
+                    messages.push({ role: 'assistant', content: reply });
+                }
+            } catch (e) {
+                pending.bubble.textContent = '（网络出错了，请稍后再试）';
                 pending.meta.textContent = '冻柠AI · ' + nowTime();
+                messages.pop();
+            } finally {
                 setSending(false);
                 chatInput.focus();
                 scrollToBottom();
-            }, delay);
+            }
         }
 
         function bindChat() {
