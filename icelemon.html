@@ -4,156 +4,142 @@
     <meta charset="UTF-8">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍋</text></svg>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f4c430">
+    <meta name="theme-color" content="#E0F2FE">
     <title>冻柠AI - 2901 Space</title>
     <style>
         :root {
-            --bg-start: #fffbe6;
-            --bg-mid: #f7f1c8;
-            --bg-end: #efe7a8;
-            --text: #2c2c2c;
-            --text-muted: #666;
-            --card-bg: rgba(255,255,255,0.92);
-            --card-border: #e8e0a0;
-            --card-shadow: rgba(0,0,0,0.08);
-            --accent: #d4a017;
-            --accent-strong: #b8860b;
-            --input-bg: #fffdf0;
-            --input-border: #ddd68a;
-            --btn-bg: #e8d44d;
-            --btn-text: #5a4e00;
-            --btn-hover: #dcc93a;
-            --btn-disabled: #d4d4d4;
-            --btn-disabled-text: #999;
-            --link: #b8860b;
-            --danger-bg: #fdecea;
-            --danger-border: #f5c6c2;
-            --danger-text: #8a2a22;
-            --bubble-user-bg: #f3e58a;
-            --bubble-user-text: #4a3f00;
-            --bubble-ai-bg: #fffdf2;
-            --bubble-ai-border: #eadf8f;
-            --dot: #d4a017;
-            --t-bg: 0.35s;
-            --t-fg: 0.25s;
-            --t-border: 0.25s;
+            --bg1: #E0F2FE;
+            --bg2: #F0FDF4;
+            --card: rgba(255, 255, 255, 0.9);
+            --text: #1E293B;
+            --text-muted: #64748B;
+            --border: rgba(203, 213, 225, 0.6);
+            --accent: #0EA5E9;
+            --btn-bg: #0EA5E9;
+            --btn-text: #fff;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            --shadow-hover: 0 12px 32px rgba(14, 165, 233, 0.15);
+            --bg-hover: #f8fafc;
+            --input-bg: rgba(255, 255, 255, 0.5);
+            --highlight-bg: #BAE6FD;
+            --highlight-text: #0369A1;
+            --ok: #0a7d32;
+            --err: #c62828;
+            --err-contrast: #fff;
+            --bubble-user-bg: #DBEAFE;
+            --bubble-user-text: #1E3A5F;
+            --bubble-ai-bg: rgba(255,255,255,0.75);
+            --t-color: 0.3s ease-out;
         }
         html[data-theme="dark"] {
-            --bg-start: #1a1a2e;
-            --bg-mid: #16213e;
-            --bg-end: #0f3460;
-            --text: #e0e0e0;
-            --text-muted: #a0a0b8;
-            --card-bg: rgba(30,30,50,0.92);
-            --card-border: #3a3a5c;
-            --card-shadow: rgba(0,0,0,0.3);
-            --accent: #f0d060;
-            --accent-strong: #f0d060;
-            --input-bg: #1e1e36;
-            --input-border: #4a4a6a;
-            --btn-bg: #d4b82a;
-            --btn-text: #1a1a00;
-            --btn-hover: #c4a81a;
-            --btn-disabled: #555;
-            --btn-disabled-text: #999;
-            --link: #f0d060;
-            --danger-bg: #3a1e1e;
-            --danger-border: #6a3a3a;
-            --danger-text: #f2b8b2;
-            --bubble-user-bg: #6b5a10;
-            --bubble-user-text: #fff8cc;
-            --bubble-ai-bg: #23233a;
-            --bubble-ai-border: #4a4a6a;
-            --dot: #f0d060;
+            --bg1: #0B1120;
+            --bg2: #111827;
+            --card: rgba(30, 41, 59, 0.9);
+            --text: #E2E8F0;
+            --text-muted: #94A3B8;
+            --border: rgba(51, 65, 85, 0.8);
+            --accent: #38BDF8;
+            --btn-bg: #38BDF8;
+            --btn-text: #0B1120;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 12px 32px rgba(56, 189, 248, 0.2);
+            --bg-hover: #1e293b;
+            --input-bg: rgba(255, 255, 255, 0.06);
+            --highlight-bg: #0C4A6E;
+            --highlight-text: #7DD3FC;
+            --ok: #4ade80;
+            --err: #f87171;
+            --err-contrast: #1a1208;
+            --bubble-user-bg: #1e3a5f;
+            --bubble-user-text: #dbeafe;
+            --bubble-ai-bg: rgba(15, 23, 42, 0.55);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
         body {
-            font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
-            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-mid) 50%, var(--bg-end) 100%);
+            background: linear-gradient(160deg, var(--bg1), var(--bg2));
+            background-attachment: fixed;
+            color: var(--text);
+            font-family: "华文中宋", "STZhongsong", "SimSun", serif;
+            line-height: 1.8;
             min-height: 100vh;
-            color: var(--text);
+            padding: 88px 20px 48px;
+            transition: background var(--t-color), color var(--t-color);
             overflow-x: hidden;
-            transition: background var(--t-bg), color var(--t-fg);
         }
-
-        .back-home {
-            position: fixed;
-            top: 16px;
-            left: 16px;
-            z-index: 20;
-            padding: 8px 14px;
-            border-radius: 999px;
-            border: 1px solid var(--input-border);
-            background: var(--card-bg);
-            color: var(--link);
-            font-size: 0.88em;
-            text-decoration: none;
-            box-shadow: 0 2px 8px var(--card-shadow);
-            transition: all 0.2s;
-            backdrop-filter: blur(6px);
-        }
-        .back-home:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
-
-        #themeToggle {
-            position: fixed;
-            top: 16px;
-            right: 16px;
-            z-index: 20;
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            border: 1px solid var(--input-border);
-            background: var(--card-bg);
-            color: var(--text);
-            font-size: 20px;
-            cursor: pointer;
-            box-shadow: 0 2px 8px var(--card-shadow);
-            transition: all 0.2s;
-            backdrop-filter: blur(6px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        #themeToggle:hover { border-color: var(--accent); transform: translateY(-1px); }
 
         .container {
-            max-width: 860px;
+            max-width: 720px;
             margin: 0 auto;
-            padding: 80px 20px 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeUp 0.5s ease both;
         }
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            box-shadow: 0 8px 24px var(--card-shadow);
-            padding: 28px;
-            margin-bottom: 24px;
-            transition: background-color var(--t-bg), border-color var(--t-border), box-shadow var(--t-bg);
-        }
-        .page-header { text-align: center; }
-        .page-header h1 {
-            font-size: 2em;
-            color: var(--text);
-            margin-bottom: 8px;
-        }
-        .page-header .highlight { color: var(--accent); }
-        .page-header .sub {
-            color: var(--text-muted);
-            font-size: 0.98em;
-            line-height: 1.7;
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
+        /* ========== 返回主页 / 主题 ========== */
+        .back-home {
+            position: fixed; top: 20px; left: 20px;
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 18px; font-size: 0.95em; font-family: inherit;
+            color: var(--text); background: var(--card);
+            border: 1px solid var(--border); border-radius: 12px;
+            text-decoration: none; box-shadow: var(--shadow);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            transition: background 0.2s, transform 0.15s, color 0.2s, border-color 0.2s;
+            z-index: 1000;
+        }
+        .back-home:hover {
+            background: var(--btn-bg); color: var(--btn-text);
+            border-color: var(--btn-bg); transform: translateY(-2px);
+        }
+        #themeToggle {
+            position: fixed; top: 20px; right: 20px;
+            width: 44px; height: 44px; border-radius: 50%;
+            border: 1px solid var(--border); background: var(--card);
+            color: var(--text); font-size: 1.2em; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: var(--shadow); backdrop-filter: blur(8px);
+            transition: background 0.2s, transform 0.2s, border-color 0.2s;
+            z-index: 999;
+        }
+        #themeToggle:hover { transform: scale(1.08); border-color: var(--accent); }
+
+        /* ========== 卡片 ========== */
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border); border-radius: 18px;
+            padding: 26px 28px; box-shadow: var(--shadow);
+            transition: background var(--t-color), border-color var(--t-color), box-shadow 0.3s;
+        }
+        .page-header { text-align: center; margin-bottom: 6px; }
+        .page-header h1 { font-size: 2em; font-weight: normal; line-height: 1.3; margin-bottom: 4px; }
+        .page-header .sub { font-size: 1em; color: var(--text-muted); letter-spacing: 0.04em; }
+        .highlight {
+            background: var(--highlight-bg); background-repeat: no-repeat;
+            background-size: 100% 40%; background-position: 0 88%;
+            padding: 0 8px; color: var(--highlight-text);
+            transition: background var(--t-color), color var(--t-color);
+        }
+
+        /* ========== 对话区 ========== */
         .chat-log {
-            height: min(56vh, 540px);
-            min-height: 300px;
+            height: min(52vh, 480px);
+            min-height: 280px;
             overflow-y: auto;
-            padding: 6px 4px;
+            padding: 4px 2px;
             display: flex;
             flex-direction: column;
             gap: 14px;
             scroll-behavior: smooth;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
         .msg { display: flex; gap: 10px; align-items: flex-start; max-width: 88%; }
         .msg.user { align-self: flex-end; flex-direction: row-reverse; }
@@ -163,27 +149,26 @@
             display: flex; align-items: center; justify-content: center;
             font-size: 18px; flex-shrink: 0;
             background: var(--input-bg);
-            border: 1px solid var(--card-border);
+            border: 1px solid var(--border);
         }
         .bubble {
-            padding: 11px 14px;
+            padding: 10px 14px;
             border-radius: 14px;
-            line-height: 1.75;
+            line-height: 1.8;
             font-size: 0.98em;
             white-space: pre-wrap;
             word-break: break-word;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
         }
         .msg.user .bubble {
             background: var(--bubble-user-bg);
             color: var(--bubble-user-text);
-            border: 1px solid transparent;
+            border-color: transparent;
             border-top-right-radius: 4px;
         }
         .msg.ai .bubble {
             background: var(--bubble-ai-bg);
             color: var(--text);
-            border: 1px solid var(--bubble-ai-border);
             border-top-left-radius: 4px;
         }
         .meta { font-size: 0.75em; color: var(--text-muted); margin-top: 4px; padding: 0 4px; }
@@ -192,21 +177,21 @@
         .input-row { display: flex; gap: 10px; align-items: flex-end; }
         #chatInput {
             flex: 1;
-            min-height: 46px;
+            min-height: 48px;
             max-height: 160px;
             resize: vertical;
-            padding: 11px 14px;
+            padding: 10px 14px;
             border-radius: 12px;
-            border: 1px solid var(--input-border);
+            border: 1px solid var(--border);
             background: var(--input-bg);
             color: var(--text);
             font-size: 0.98em;
-            line-height: 1.6;
+            line-height: 1.7;
             outline: none;
             font-family: inherit;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
-        #chatInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(212,160,23,0.12); }
+        #chatInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(14,165,233,0.12); }
         #sendBtn {
             min-width: 96px;
             padding: 11px 18px;
@@ -215,19 +200,20 @@
             background: var(--btn-bg);
             color: var(--btn-text);
             font-size: 0.96em;
+            font-family: inherit;
             font-weight: bold;
             cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
+            transition: background 0.2s, transform 0.15s;
             white-space: nowrap;
         }
-        #sendBtn:hover { background: var(--btn-hover); }
-        #sendBtn:active { transform: translateY(1px); }
-        #sendBtn:disabled { background: var(--btn-disabled); color: var(--btn-disabled-text); cursor: not-allowed; transform: none; }
+        #sendBtn:hover { filter: brightness(0.95); transform: translateY(-1px); }
+        #sendBtn:active { transform: translateY(0); }
+        #sendBtn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; filter: none; }
         .input-hint { margin-top: 10px; font-size: 0.82em; color: var(--text-muted); }
 
         .denied-card { text-align: center; padding: 20px 10px; }
         .denied-icon { font-size: 2.6em; margin-bottom: 12px; }
-        .denied-title { font-size: 1.35em; color: var(--accent); font-weight: bold; margin-bottom: 10px; }
+        .denied-title { font-size: 1.35em; color: var(--accent); font-weight: normal; margin-bottom: 10px; }
         .denied-desc { color: var(--text-muted); line-height: 1.8; margin-bottom: 18px; }
         .btn-link {
             display: inline-block;
@@ -236,13 +222,13 @@
             background: var(--btn-bg);
             color: var(--btn-text);
             text-decoration: none;
-            font-weight: bold;
+            font-family: inherit;
         }
-        .btn-link:hover { background: var(--btn-hover); }
+        .btn-link:hover { filter: brightness(0.95); }
 
         .typing { display: inline-flex; gap: 5px; align-items: center; min-height: 1.2em; }
         .typing span {
-            width: 7px; height: 7px; border-radius: 50%; background: var(--dot);
+            width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
             opacity: 0.35; animation: blink 1s infinite;
         }
         .typing span:nth-child(2) { animation-delay: 0.15s; }
@@ -257,12 +243,13 @@
         }
 
         @media (max-width: 600px) {
-            .container { padding: 74px 14px 40px; }
+            body { padding: 78px 14px 36px; }
             .card { padding: 20px 16px; }
             .page-header h1 { font-size: 1.7em; }
             .msg { max-width: 94%; }
-            .chat-log { height: min(54vh, 460px); }
+            .chat-log { height: min(52vh, 420px); }
             #sendBtn { min-width: 78px; padding: 11px 14px; }
+            .back-home { padding: 8px 14px; font-size: 0.88em; }
         }
         html[data-anim="off"] * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     </style>
@@ -300,7 +287,7 @@
                 var btn = document.getElementById('themeToggle');
                 if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
                 var meta = document.querySelector('meta[name="theme-color"]');
-                if (meta) meta.setAttribute('content', theme === 'dark' ? '#1a1a2e' : '#f4c430');
+                if (meta) meta.setAttribute('content', theme === 'dark' ? '#0B1120' : '#E0F2FE');
             }
             function readTheme() {
                 try { return localStorage.getItem(KEY) || 'light'; } catch (e) { return 'light'; }
