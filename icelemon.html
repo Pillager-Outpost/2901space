@@ -553,6 +553,13 @@
             sendBtn.textContent = v ? '回复中…' : '发送';
         }
 
+        function isBusyMessage(msg) {
+            var t = String(msg || '').trim();
+            return t === '该模型当前访问量过大，请您稍后再试' || t.indexOf('访问量过大') !== -1 || t.indexOf('频繁') !== -1;
+        }
+
+        function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
         async function handleSend() {
             var text = (chatInput.value || '').trim();
             if (!text || sending) return;
@@ -564,33 +571,172 @@
             setSending(true);
 
             var pending = appendMessage('ai', '<span class="typing"><span></span><span></span><span></span></span>', { html: true });
+            var full = '';
+            var gotAny = false;
+            var maxRetries = 4;
+
             try {
-                var res = await fetch(CHAT_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'apikey': ANON_KEY,
-                        'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY)
-                    },
-                    body: JSON.stringify({ messages: messages.slice(-20) })
-                });
-                var data = await res.json().catch(function () { return {}; });
-                if (!res.ok || !data.ok || !data.reply) {
-                    var errMsg = (data && (data.msg || data.error)) || ('请求失败（' + res.status + '）');
-                    pending.bubble.textContent = '（' + errMsg + '）';
+                for (var attempt = 0; attempt <= maxRetries; attempt++) {
+                    if (attempt > 0) {
+                        pending.meta.textContent = '冻柠AI · 忙碌中，正在自动重试（' + attempt + '/' + maxRetries + '）…';
+                        await sleep(800 * attempt);
+                    }
+                    try {
+                        var res = await fetch(CHAT_URL, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'apikey': ANON_KEY,
+                                'Authorization': 'Bearer ' + (AUTH_TOKEN || ANON_KEY)
+                            },
+                            body: JSON.stringify({ messages: messages.slice(-20), stream: true })
+                        });
+
+                        var ct = (res.headers.get('content-type') || '').toLowerCase();
+
+                        if (!res.ok) {
+                            var errData = await res.json().catch(function () { return {}; });
+                            var errMsg = (errData && (errData.msg || errData.error)) || ('请求失败（' + res.status + '）');
+                            var busy = !!(errData && errData.busy) || isBusyMessage(errMsg) || res.status === 429;
+                            if (busy && !gotAny && attempt < maxRetries) {
+                                continue;
+                            }
+                            throw { data: errData, status: res.status, msg: errMsg, busy: busy };
+                        }
+
+                        if (ct.indexOf('text/event-stream') !== -1 && res.body && res.body.getReader) {
+                            var reader = res.body.getReader();
+                            var decoder = new TextDecoder('utf-8');
+                            var buffer = '';
+                            var streamDone = false;
+                            while (!streamDone) {
+                                var chunk = await reader.read();
+                                if (chunk.done) break;
+                                buffer += decoder.decode(chunk.value, { stream: true });
+                                var parts = buffer.split(/\r?\n\r?\n/);
+                                buffer = parts.pop() || '';
+                                for (var pi = 0; pi < parts.length; pi++) {
+                                    var lines = parts[pi].split(/\r?\n/);
+                                    for (var li = 0; li < lines.length; li++) {
+                                        var line = lines[li];
+                                        if (line.indexOf('data:') !== 0) continue;
+                                        var payload = line.slice(5).trim();
+                                        if (!payload || payload === '[DONE]') { if (payload === '[DONE]') streamDone = true; continue; }
+                                        var obj = null;
+                                        try { obj = JSON.parse(payload); } catch (parseErr) { obj = null; }
+                                        if (!obj) continue;
+                                        var delta = obj && obj.choices && obj.choices[0] && obj.choices[0].delta && obj.choices[0].delta.content;
+                                        if (typeof delta === 'string' && delta) {
+                                            full += delta;
+                                            gotAny = true;
+                                            pending.bubble.classList.add('md');
+                                            pending.bubble.innerHTML = renderMarkdown(full);
+                                            pending.meta.textContent = '冻柠AI · ' + nowTime();
+                                            scrollToBottom();
+                                        }
+                                        var whole = obj && obj.choices && obj.choices[0] && obj.choices[0].message && obj.choices[0].message.content;
+                                        if (!delta && typeof whole === 'string' && whole) {
+                                            full += whole;
+                                            gotAny = true;
+                                            pending.bubble.classList.add('md');
+                                            pending.bubble.innerHTML = renderMarkdown(full);
+                                            pending.meta.textContent = '冻柠AI · ' + nowTime();
+                                            scrollToBottom();
+                                        }
+                                    }
+                                }
+                            }
+                            if (buffer.trim()) {
+                                var tailLines = buffer.split(/\r?\n/);
+                                for (var ti = 0; ti < tailLines.length; ti++) {
+                                    var tline = tailLines[ti];
+                                    if (tline.indexOf('data:') !== 0) continue;
+                                    var tpayload = tline.slice(5).trim();
+                                    if (!tpayload || tpayload === '[DONE]') continue;
+                                    try {
+                                        var tobj = JSON.parse(tpayload);
+                                        var tdelta = (tobj && tobj.choices && tobj.choices[0] && tobj.choices[0].delta && tobj.choices[0].delta.content)
+                                            || (tobj && tobj.choices && tobj.choices[0] && tobj.choices[0].message && tobj.choices[0].message.content);
+                                        if (typeof tdelta === 'string' && tdelta) { full += tdelta; gotAny = true; }
+                                    } catch (e2) { }
+                                }
+                                if (gotAny) {
+                                    pending.bubble.classList.add('md');
+                                    pending.bubble.innerHTML = renderMarkdown(full);
+                                }
+                            }
+
+                            if (gotAny) {
+                                if (isBusyMessage(full) && full.trim().length < 80 && attempt < maxRetries) {
+                                    full = '';
+                                    gotAny = false;
+                                    pending.bubble.classList.remove('md');
+                                    pending.bubble.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+                                    continue;
+                                }
+                                pending.meta.textContent = '冻柠AI · ' + nowTime();
+                                messages.push({ role: 'assistant', content: full });
+                                return;
+                            }
+                            if (attempt < maxRetries) continue;
+                            throw { data: { msg: 'AI 没有返回内容' }, status: 200, msg: 'AI 没有返回内容' };
+                        } else {
+                            var data = await res.json().catch(function () { return {}; });
+                            if (!data.ok || !data.reply) {
+                                var msg2 = (data && (data.msg || data.error)) || ('请求失败（' + res.status + '）');
+                                var busy2 = !!(data && data.busy) || isBusyMessage(msg2);
+                                if (busy2 && !gotAny && attempt < maxRetries) continue;
+                                throw { data: data, status: res.status, msg: msg2, busy: busy2 };
+                            }
+                            var reply = String(data.reply);
+                            if (isBusyMessage(reply) && !gotAny && attempt < maxRetries) {
+                                continue;
+                            }
+                            full = reply;
+                            gotAny = true;
+                            pending.bubble.classList.add('md');
+                            pending.bubble.innerHTML = renderMarkdown(reply);
+                            pending.meta.textContent = '冻柠AI · ' + nowTime();
+                            messages.push({ role: 'assistant', content: reply });
+                            return;
+                        }
+                    } catch (innerErr) {
+                        if (gotAny) {
+                            pending.bubble.classList.add('md');
+                            pending.bubble.innerHTML = renderMarkdown(full);
+                            pending.meta.textContent = '冻柠AI · ' + nowTime() + '（回复中断）';
+                            messages.push({ role: 'assistant', content: full });
+                            return;
+                        }
+                        var imsg = (innerErr && innerErr.data && (innerErr.data.msg || innerErr.data.error)) || innerErr.msg || (innerErr && innerErr.message) || '网络出错了，请稍后再试';
+                        var ibusy = !!(innerErr && innerErr.busy) || !!(innerErr && innerErr.data && innerErr.data.busy) || isBusyMessage(imsg);
+                        if (ibusy && attempt < maxRetries) continue;
+                        throw { data: (innerErr && innerErr.data) || {}, msg: imsg, busy: ibusy };
+                    }
+                }
+
+                if (gotAny) {
+                    pending.bubble.classList.add('md');
+                    pending.bubble.innerHTML = renderMarkdown(full);
+                    pending.meta.textContent = '冻柠AI · ' + nowTime();
+                    messages.push({ role: 'assistant', content: full });
+                } else {
+                    pending.bubble.textContent = '（该模型当前访问量过大，请您稍后再试）';
                     pending.meta.textContent = '冻柠AI · ' + nowTime();
                     messages.pop();
-                } else {
-                    var reply = String(data.reply);
-                    pending.bubble.classList.add('md');
-                    pending.bubble.innerHTML = renderMarkdown(reply);
-                    pending.meta.textContent = '冻柠AI · ' + nowTime();
-                    messages.push({ role: 'assistant', content: reply });
                 }
             } catch (e) {
-                pending.bubble.textContent = '（网络出错了，请稍后再试）';
-                pending.meta.textContent = '冻柠AI · ' + nowTime();
-                messages.pop();
+                if (gotAny) {
+                    pending.bubble.classList.add('md');
+                    pending.bubble.innerHTML = renderMarkdown(full);
+                    pending.meta.textContent = '冻柠AI · ' + nowTime() + '（回复中断）';
+                    messages.push({ role: 'assistant', content: full });
+                } else {
+                    var finalMsg = (e && e.data && (e.data.msg || e.data.error)) || e.msg || (e && e.message) || '网络出错了，请稍后再试';
+                    pending.bubble.textContent = '（' + finalMsg + '）';
+                    pending.meta.textContent = '冻柠AI · ' + nowTime();
+                    messages.pop();
+                }
             } finally {
                 setSending(false);
                 chatInput.focus();
