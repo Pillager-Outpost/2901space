@@ -545,8 +545,8 @@
                 2901 Island
             </button>
             <button class="tab-btn" data-tab="ppt" role="tab" aria-selected="false">PPT 助手</button>
-            <button class="tab-btn" data-tab="demo1" role="tab" aria-selected="false">听歌识曲</button>
-            <button class="tab-btn" data-tab="demo2" role="tab" aria-selected="false">示例应用 B</button>
+            <button class="tab-btn" data-tab="songs" role="tab" aria-selected="false">听歌识曲</button>
+            <button class="tab-btn" data-tab="random" role="tab" aria-selected="false">随机抽选</button>
         </div>
 
         <div class="tab-panel active" id="panel-empty" role="tabpanel">
@@ -664,7 +664,7 @@
             </div>
         </div>
 
-        <div class="tab-panel" id="panel-demo1" role="tabpanel">
+        <div class="tab-panel" id="panel-songs" role="tabpanel">
             <div class="card" style="text-align:center">
                 <div class="hero-row">
                     <div class="placeholder-icon">🎵</div>
@@ -694,7 +694,7 @@
             </div>
         </div>
 
-        <div class="tab-panel" id="panel-demo2" role="tabpanel">
+        <div class="tab-panel" id="panel-random" role="tabpanel">
             <div class="card" style="text-align:center">
                 <div class="hero-row">
                     <div class="placeholder-icon">🔁</div>
@@ -756,7 +756,7 @@
         /* 锚点路由与标签页切换逻辑 */
         var tabButtons = document.querySelectorAll('.tab-btn');
         var tabPanels = document.querySelectorAll('.tab-panel');
-        var validTabs = ['island', 'ppt', 'demo1', 'demo2'];
+        var validTabs = ['island', 'ppt', 'songs', 'random'];
 
         function switchTab(targetId, updateHash) {
             tabButtons.forEach(function (b) {
